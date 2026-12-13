@@ -35,6 +35,8 @@ The [guide](https://adamtopaz.github.io/tate-conjecture/) follows the proof from
 
 ## Audit the statement
 
+The proof passed with [all 3,277 imported OpenAI files unmodified](docs/pristine.md). The local patches are optional. The unmodified build and the default build gave identical exported types for all project and Comparator modules.
+
 Read the [Comparator challenge](ComparatorChallenges/TateDivisors/Challenge.lean) for a formulation with no complex embedding. It specifies the Galois action and the Kummer classes for every compatible system of primitive roots. The [audit guide](ComparatorChallenges/README.md) explains the imported definitions, the two configurations and the independent solution module.
 
 ## Contributing
@@ -55,6 +57,8 @@ Track work in issues. Use topic branches and submit pull requests with a precise
 * [`Descent`](Tate/Descent.lean) identifies the Galois-fixed part of the geometric line-bundle span with the ground-field span for a quasi-projective geometric fiber. It uses [finite orbits of maps](Tate/Orbits.lean), [invariant sections](Tate/Norm.lean) and [finite averaging](Tate/Averaging.lean).
 
 ## Reproduce a check
+
+For an audit using the **original upstream proofs**, follow the [unmodified-source instructions](docs/pristine.md#reproduce-the-source-check). The commands below use the default memory-saving patches.
 
 Use Python 3.10+ on Unix, Git and [elan](https://github.com/leanprover/elan). The Lean version is fixed in `lean-toolchain`. We use the same mathlib and transitive dependency revisions as the pinned OpenAI tree. The `OAI` link points at an unmodified checkout. Lake builds from verified copies under `.deps/lean`. A small set of [proof patches](patches/README.md) reduces the memory cost of checking upstream definitional equalities. Pass `--pristine` to both Python commands for the original proofs. The optional [lower-memory mode](patches/low-memory/README.md) adds five changes and includes instructions for comparing the exported Lean declarations with a reference build. Only imports reachable from the requested modules are built.
 
