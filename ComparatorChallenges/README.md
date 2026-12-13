@@ -32,9 +32,11 @@ The challenge uses mathlib and the following parts of the [pinned OpenAI library
 | `Et.cohom` | [Small étale site with geometric points](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Deep/Et/Site.lean#L9-L37) and [derived sections of constant coefficients](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Deep/Et/Cohom.lean#L50-L68) |
 | `Et.cohomZ`, `Et.cohomQ`, `Et.pullZ`, `Et.pullQ` | [Tower and pullbacks](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Deep/Et/Adic.lean#L594-L647), [inverse limit](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Deep/ATower.lean#L89-L99) and [extension of scalars](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Deep/ATower/Rat.lean#L22-L31) |
 
+For the solution's identification of the formula, see the upstream [frame class](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/Frame.lean#L136-L144), [definition of the étale first Chern class](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/Etale.lean#L93-L107) and [change of roots formula](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/Etale.lean#L142-L152). These three references are on the proof side only.
+
 ## Run Comparator on Linux
 
-The format follows the [OpenAI examples](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges). Use Git, Python 3.10+, elan, Go 1.26+ and a Linux kernel with Landlock. Start at the project root. Build the tools outside the project with the project's Lean toolchain.
+The format follows the [OpenAI examples](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges). Use Git, Python 3.10+, elan, Go 1.26+, a Linux kernel with Landlock and a working systemd user session for the command below. Start at the project root. Build the tools outside the project with the project's Lean toolchain.
 
 ```sh
 set -eu

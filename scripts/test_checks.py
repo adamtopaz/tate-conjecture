@@ -40,8 +40,13 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(challenge.count("sorry"), len(endpoints))
         self.assertNotIn("sorry", solution)
         start = "namespace TateDivisors"
-        shared = challenge.split(start, 1)[1].split("variable [CharZero", 1)[0].strip()
-        self.assertIn(shared, solution)
+        definitions = challenge.split(start, 1)[1].split("variable [CharZero", 1)[0].strip()
+        self.assertIn(definitions, solution)
+
+        def hypotheses(source):
+            return source[source.index("variable [CharZero"):].split("\n\n", 1)[0]
+
+        self.assertEqual(hypotheses(challenge), hypotheses(solution))
         for root in endpoints:
             header = "theorem " + root.split(".")[-1] + " "
             signature = header + challenge.split(header, 1)[1].split(":= by", 1)[0] + ":= by"
