@@ -1,0 +1,89 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Absolute/UnitComparison.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Absolute/UnitComparison.lean
+@@ -182,5 +182,8 @@
+ abbrev logClass :
+     ((Log (Qpbar p)).obj (op B)).H 1 :=
+-  B.family.diff.symbol hy
++  -- Identify the two descriptions before specializing to the family.
++  let toDerived (A : DiffSpace) (v : A.diff.cdga.cx.Rsections.H 1) :
++      (DiffSpace.derived.obj A).H 1 := v
++  toDerived B.family.space (B.family.diff.symbol hy)
+
+ include hy he in
+@@ -191,8 +194,46 @@
+     (snCenters p).pl (sn_chart p) hy
+
++private abbrev diffSymbol (A : DiffSpace) {y} (hy : A.pl.log.gGlobal y) :
++    (DiffSpace.derived.obj A).H 1 := A.diff.symbol hy
++
++private lemma diffSymbol_heq (A : DiffSpace) {y} (hy : A.pl.log.gGlobal y) :
++    HEq (diffSymbol A hy) (A.diff.symbol hy) := HEq.rfl
++
++-- Apply the truncation map after identifying its source series.
++private lemma truncate_apply {P P' Q : Series.{0} (Sn p)}
++    (e : P = P') (f : P.Map Q) (g : P'.Map Q) (hfg : HEq f g)
++    (x : ((P L).obj (op B)).H 1) (z : ((P' L).obj (op B)).H 1) (h : HEq x z) :
++    ((f L).app (op B)).H 1 x = ((g L).app (op B)).H 1 z := by
++  subst P'
++  cases hfg
++  cases h
++  rfl
++
++private lemma logTruncate_heq (p : ℕ) [Fact p.Prime] :
++    HEq (logTruncate p) (snTruncate p) := by
++  unfold logTruncate
++  rw [eq_mpr_eq_cast]
++  exact cast_heq _ _
++
+ lemma sn_matches :
+     here B 1 (snBasic p L) ((snChart p).symbol L B y) =
+-      here B 1 ((snOmega p).toTrunc L) (logClass B hy) :=
++      here B 1 ((snOmega p).toTrunc L)
++        (let toSheaf (A : DiffSpace) (v : (DiffSpace.derived.obj A).H 1) :
++             A.diff.cdga.cx.Rsections.H 1 := v
++         toSheaf B.family.space (logClass B hy)) :=
+   DiffSh.AllowsBase.fine_symbol hy (permits p B) _ rfl L
++
++-- logTruncate is snTruncate transported along logSeries_eq.
++private lemma truncate_sn_matches :
++    ((logTruncate p L).app (op B)).H 1 (logClass B hy) =
++      ((snTruncate p L).app (op B)).H 1 (B.family.diff.symbol hy) :=
++  truncate_apply L B (logSeries_eq p) (logTruncate p) (snTruncate p) (logTruncate_heq p)
++    (logClass B hy) (B.family.diff.symbol hy)
++    (diffSymbol_heq B.family.space hy)
++
++private lemma sn_log_matches :
++    here B 1 (snBasic p L) ((snChart p).symbol L B y) =
++      ((logTruncate p L).app (op B)).H 1 (logClass B hy) :=
++  (sn_matches L B hy).trans (truncate_sn_matches L B hy).symm
+
+ private lemma symbol_allows {S T : Site} {R : RingSh S} {U : RingSh T}
+@@ -207,4 +248,14 @@
+     Cx.Hom.H_cl _ (D.cycle_gDlog₁ hy), h.global_gDlog₁ hy hz he]
+
++private abbrev diffForm (A : DiffSpace) {y} (hy : A.pl.log.gGlobal y) :
++    (DiffSpace.sections.obj A).E 1 := A.diff.gDlog₁ hy
++
++private lemma diffSymbol_map {A C : DiffSpace} (f : A ⟶ C)
++    {y z} (hy : C.pl.log.gGlobal y) (hz : A.pl.log.gGlobal z)
++    (he : f.arrow.toMap.log.gRawMap y = z) :
++    (DiffSpace.derived.map f).H 1 (diffSymbol C hy) =
++      (DiffSpace.into.obj A).H 1 ((DiffSpace.sections.obj A).cl (diffForm A hz)) :=
++  symbol_allows f.allows hy hz he
++
+ include he in
+ lemma logClass_deRham :
+@@ -214,5 +265,5 @@
+     Cx.NatX.comp_app, Cx.Hom.comp_H, AddMonoidHom.comp_apply]
+   apply congrArg
+-  exact symbol_allows (LogFam.Map.allows B.logJ) hy (gGlobal_gUnitRaw b) he
++  exact diffSymbol_map (LogFam.Map.space B.logJ) hy (gGlobal_gUnitRaw b) he
+
+ set_option maxHeartbeats 1000000 in
+@@ -223,5 +274,5 @@
+   obtain ⟨y, hy, he⟩ := (SnPair.extend_unit B B.logJ.hom rfl b).exists
+   rw [← logClass_deRham B b hy he]
+-  exact witness_single B 1 L _ _ _ (sn_matches L B hy)
++  exact witness_single B 1 L _ _ _ (sn_log_matches L B hy)
+     ((sn_symbol L B b hy he).trans (loc_arithClass L b).symm)
+     (stamp_arithClass L b hk)
