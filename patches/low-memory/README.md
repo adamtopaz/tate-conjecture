@@ -55,6 +55,6 @@ Run `python3 scripts/check_interface_examples.py` to exercise the comparison on 
 
 ## Measurements with a populated dependency cache
 
-Each of the five changed targets compiled individually under a 12 GiB sampled anonymous-memory budget with one build thread. The combined build completed with 8,655 jobs including cache hits. The audits of the eleven declarations in [AuditLowMemory](../../scripts/AuditLowMemory.lean), the 135 project declarations, the 17 statement examples and the six Kummer checks passed. The 34 project results reached 239,160 declarations, and the two Comparator solution results reached 238,691. The only axioms found were `propext`, `Quot.sound` and `Classical.choice`.
+Each of the five changed targets compiled individually under a 12 GiB sampled anonymous-memory budget with one build thread. The combined build completed with 8,655 jobs including cache hits. The audits of the thirteen declarations in [AuditLowMemory](../../scripts/AuditLowMemory.lean), the 135 project declarations, the 17 statement examples and the six Kummer checks passed. The 34 project results reached 239,160 declarations, and the two Comparator solution results reached 238,691. The only axioms found were `propext`, `Quot.sound` and `Classical.choice`.
 
 Across 3,332 public module files, 145,444 types and 35,056 transparent definition bodies agreed with the default build. Six theorem types and two definition bodies required reduction, precisely those in the table. These measurements do not give an upper bound for a fresh build.

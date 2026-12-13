@@ -19,6 +19,7 @@ run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for n in [``Katz.Fiber.period, ``Deep.Rel.ChartModel.wrapped,
       ``Deep.Rel.ChartModel.toBundle_apply, ``Deep.Period.logClass, ``Deep.Period.sn_matches,
+      ``Deep.Period.logClass_deRham, ``Deep.Period.witness_unit,
       ``Deep.Crys.Relay.fromN_eq_open, ``Deep.Crys.Relay.Supplies.agrees,
       ``Deep.Rel.openClass_mapN, ``Deep.Rel.agrees, ``Deep.Rel.ticket,
       ``Deep.Rel.basin_reflects] do
