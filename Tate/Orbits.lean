@@ -2,6 +2,9 @@ module
 
 public import OAI.NumberTheory.Transcendence.MumfordTate.H.CIFiber
 public import OAI.NumberTheory.Transcendence.Geo.Proj.Tautological
+import OAI.NumberTheory.Transcendence.Geo.Limit.Examples
+import OAI.NumberTheory.Transcendence.Geo.Limit.Formal
+import OAI.NumberTheory.Transcendence.Geo.Spread.Along
 
 /-!
 # Finite quotients acting on conjugate maps
@@ -21,6 +24,59 @@ open OAI.NumberTheory.Transcendence.MumfordTate.H.CI.Fiber
 namespace Tate
 
 variable {K : IntermediateField ℚ ℂ} [NumberField K] (X : SchFT K)
+
+open CategoryTheory.Limits Spread in
+/-- A projective-space-valued morphism of the geometric fiber descends to
+a finite extension. Its conjugate depends only on the restriction of the
+Galois automorphism to that extension. -/
+theorem finite_projective_orbit {ι : Type} [Finite ι] (f : (bar X).X ⟶ PSpace ι) :
+    (Set.range fun g : GK K => act X g ≫ f).Finite := by
+  classical
+  let : Algebra K qbar := (inclQbar K).toRingHom.toAlgebra
+  have : Algebra.IsAlgebraic K qbar := Algebra.IsAlgebraic.tower_top (K := ℚ) _
+  let I := WithTop (Finset qbar)
+  let S := (RingTower.alg K qbar).spec
+  have nb : S.Natural (.const _ (Sp K)) (algBase K qbar) := by
+    intro i j h
+    change S.map h ≫ algBase K qbar i = algBase K qbar j ≫ 𝟙 _
+    rw [Category.comp_id]
+    exact algBase_natural K qbar h
+  have hx := Tower.cartesian_const (I := I) X.π
+  let D := Tower.pb hx.natural nb
+  have : D.Good := (hx.pb_snd nb).good_of_qcqs
+    (fun _ => inferInstance) (fun _ => inferInstance)
+  have := isFP_PSpace ι
+  obtain ⟨i, hi, he⟩ := eventually_stages.mp <| D.descends_map
+    (WithTop.coe_ne_top (a := (∅ : Finset qbar))) (terminal.from (PSpace ι))
+    (terminal.from _) f (Subsingleton.elim ..)
+  obtain ⟨_, u, hu, -⟩ := he i le_rfl
+  obtain ⟨s, rfl⟩ := WithTop.ne_top_iff_exists.mp hi
+  let E := IntermediateField.adjoin K (s : Set qbar)
+  have : FiniteDimensional K E := RingTower.finite_alg K qbar s
+  let T := X.baseChange (Sp.map (algebraMap K E))
+  let b := X.cart (Sp.map (algebraMap K E))
+  let h : (↑s : I) ≤ ⊤ := le_top
+  let r : (bar X).X ⟶ T.X := D.map h
+  let v : T.X ⟶ PSpace ι := u
+  have hv : r ≫ v = f := hu
+  have hfst : r ≫ b.hom = (cart X).hom :=
+    (Tower.natural_pb_fst hx.natural nb h).trans (Category.comp_id _)
+  have hsnd : r ≫ T.π = (bar X).π ≫ Sp.map E.val.toRingHom :=
+    Tower.natural_pb_snd hx.natural nb h
+  let emb (g : GK K) : E →ₐ[K] qbar :=
+    { g.val.toRingHom.comp E.val.toRingHom with commutes' := apply_inclQbar K g }
+  have proj (g : GK K) :
+      (act X g ≫ r) ≫ T.π = (bar X).π ≫ Sp.map (emb g).toRingHom := by
+    rw [Category.assoc, hsnd, ← Category.assoc, act_π, Category.assoc, ← Sp.map_comp]
+  have fac (g g' : GK K) (e : emb g = emb g') : act X g ≫ f = act X g' ≫ f := by
+    have eq : act X g ≫ r = act X g' ≫ r := by
+      apply b.pb.hom_ext
+      · rw [Category.assoc, Category.assoc, hfst, act_cart, act_cart]
+      · rw [proj, proj, e]
+    rw [← hv, ← Category.assoc, eq, Category.assoc]
+  refine (Set.finite_range fun z => act X (Function.invFun emb z) ≫ f).subset
+    (Set.range_subset_iff.mpr fun g => ⟨emb g, ?_⟩)
+  exact fac _ _ (Function.invFun_eq ⟨g, rfl⟩)
 
 /-- A finite orbit factors through a finite quotient. A set-theoretic
 section of the quotient suffices for both translation identities. -/
