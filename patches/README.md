@@ -13,6 +13,7 @@ The source is [OpenAI/math at 0a7d702](https://github.com/openai/math/tree/0a7d7
 | [Deep.Absolute.ComparisonProof](OAI.NumberTheory.Transcendence.Deep.Absolute.ComparisonProof.patch), `witness_good` and its helpers | Reuse the two truncation lemmas and the generic view. The target comparison uses the original `logTruncate`. |
 | [Deep.Absolute.PPProjective](OAI.NumberTheory.Transcendence.Deep.Absolute.PPProjective.patch), `openView`, `openView_snJ` | Use the generic view and transfer the pullback by a heterogeneous equality of applied maps. |
 | [Deep.Frob.Op](OAI.NumberTheory.Transcendence.Deep.Frob.Op.patch), `LogFam.hunit`, `hcell_hunit` | Identify the cohomological unit in both presentations by reflexivity before applying naturality. |
+| [Geo.Deligne.MixedLog](OAI.NumberTheory.Transcendence.Geo.Deligne.MixedLog.patch), `Geo.MixedLog.outcome` | Transfer the filtration statement through equality of functors and componentwise equality of the comparison maps. |
 
 For each reachable module, `scripts/prepare.py` checks the original source against the pinned Git blob, applies the diff in a temporary directory if present, rejects changes to imports, and stages the result under `.deps/lean`. The build repeats these checks. A second run with `--pristine` stages the original proofs instead. Avoid editing the generated sources.
 
@@ -28,7 +29,8 @@ python3 scripts/build.py --trim-setup \
   OAI.NumberTheory.Transcendence.Deep.Absolute.PPBatch \
   OAI.NumberTheory.Transcendence.Deep.Absolute.ComparisonProof \
   OAI.NumberTheory.Transcendence.Deep.Absolute.PPProjective \
-  OAI.NumberTheory.Transcendence.Deep.Frob.Op
+  OAI.NumberTheory.Transcendence.Deep.Frob.Op \
+  OAI.NumberTheory.Transcendence.Geo.Deligne.MixedLog
 LEAN_NUM_THREADS=1 lake env lean -j1 -M4096 scripts/AuditPatches.lean
 ```
 

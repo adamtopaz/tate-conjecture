@@ -1,0 +1,79 @@
+--- a/OAI/NumberTheory/Transcendence/Geo/Deligne/MixedLog.lean
++++ b/OAI/NumberTheory/Transcendence/Geo/Deligne/MixedLog.lean
+@@ -125,14 +125,35 @@
+     Groups.IsOpposed W P Q
+
+-private theorem outcome_hyper {A J : Type*} [Category* A] [Category* J]
+-    (S : DiffSpace.SheafTheory) {X : A ⥤ DiffSpace} {Y : J ⥤ DiffSpace} {G : J ⥤ A}
+-    (η : G ⋙ X ⟶ Y) {I : Integrator Jᵒᵖ} {B : Jᵒᵖ ⥤ Cx}
+-    (co : Cx.NatX B (G.op ⋙ S.hyper.eval X)) (c : Cx.NatX B B) (t : FilTest B)
+-    (h : Outcome I
+-      (show Cx.NatX (S.hyper.eval Y) (G.op ⋙ S.hyper.eval X) from (S.nat η).rg)
+-      (fun p => ((S.coeffs Y).cut p).ι.rg) co c t) :
+-    Outcome I
+-      (show Cx.NatX (S.hyper.eval Y) (G.op ⋙ S.hyper.eval X) from S.hyper.nat η)
+-      (fun p => (S.cut p).ι.hyper.eval Y) co c t := h
++private theorem transfer {J : Type*} [Category* J] {I : Integrator J}
++    {L H L' H' B : J ⥤ Cx} {F F' : ℤ → J ⥤ Cx}
++    {a : Cx.NatX L H} {b : ∀ p, Cx.NatX (F p) L}
++    {d : Cx.NatX B H} {c : Cx.NatX B B} {t : FilTest B}
++    {a' : Cx.NatX L' H'} {b' : ∀ p, Cx.NatX (F' p) L'} {d' : Cx.NatX B H'}
++    (h : Outcome I a b d c t)
++    (el : L = L') (eh : H = H') (ef : ∀ i, F i = F' i)
++    (ha : ∀ i, HEq (a.app i) (a'.app i))
++    (hb : ∀ p i, HEq ((b p).app i) ((b' p).app i))
++    (hd : ∀ i, HEq (d.app i) (d'.app i)) :
++    Outcome I a' b' d' c t := by
++  have eq := funext ef
++  subst L' H' F'
++  have ea : a = a' := Cx.NatX.ext fun i => eq_of_heq (ha i)
++  have eb : b = b' := funext fun p => Cx.NatX.ext fun i => eq_of_heq (hb p i)
++  have ed : d = d' := Cx.NatX.ext fun i => eq_of_heq (hd i)
++  subst a' b' d'
++  exact h
++
++private lemma nat_heq {J : Type*} [Category* J] (D : DiffSpace.SheafTheory)
++    {X Y : J ⥤ DiffSpace} (u : X ⟶ Y) (i : Jᵒᵖ) :
++    HEq ((D.nat u).rg.app i) ((D.hyper.nat u).app i) := HEq.rfl
++
++private lemma inc_heq {J : Type*} [Category* J] (D : DiffSpace.SheafTheory)
++    (Y : J ⥤ DiffSpace) (p : ℤ) (i : Jᵒᵖ) :
++    HEq (((D.coeffs Y).cut p).ι.rg.app i) (((D.cut p).ι.hyper.eval Y).app i) := HEq.rfl
++
++private lemma inc_eq {J : Type*} [Category* J] (D : DiffSpace.SheafTheory)
++    (Y : J ⥤ DiffSpace) (p : ℤ) :
++    ((D.coeffs Y).cut p).cx.Rsections = (D.cut p).sh.hyper.eval Y :=
++  ((D.cut p).sh.hyper_eval Y).symm
+
+ variable [LogPurity] (I : Integrator (SNC K)ᵒᵖ)
+@@ -163,7 +184,4 @@
+
+ omit [LogPurity] in
+-private lemma co_rg : (co s).rg = restrictMap (toHol s) := rfl
+-
+-omit [LogPurity] in
+ private lemma c_rg : (c s).rg = restrictMap (conjugate s) := rfl
+
+@@ -171,4 +189,8 @@
+ private lemma weight_test :
+     (j s).weightTest (B s) = snTest ((anSites s).constants ℂ) := rfl
++
++omit [LogPurity] in
++private lemma hol_heq (i : (SNC K)ᵒᵖ) :
++    HEq ((co s).rg.app i) ((restrictMap (toHol s)).app i) := HEq.rfl
+
+ set_option maxHeartbeats 850000 in
+@@ -176,8 +198,9 @@
+     Outcome I (LogHolOpen s) (LogHolinc s)
+       (restrictMap (toHol s)) (restrictMap (conjugate s)) (snTest ((anSites s).constants ℂ)) := by
+-  rw [← co_rg, ← c_rg, ← weight_test]
+-  exact outcome_hyper deRham (G := SnPair.openF (Sp K)) (X := holSpaces s)
+-    (Y := logHolSpaces s) (spacesOpenHol s) (co s).rg (c s).rg
+-    ((j s).weightTest (B s)) (raw s I)
++  rw [← c_rg, ← weight_test]
++  exact transfer (raw s I) (deRham.hyper_eval (logHolSpaces s)).symm
++    (congrArg (fun P => (SnPair.openF (Sp K)).op ⋙ P) (deRham.hyper_eval (holSpaces s))).symm
++    (inc_eq deRham (logHolSpaces s)) (nat_heq deRham (spacesOpenHol s))
++    (inc_heq deRham (logHolSpaces s)) (hol_heq s)
+
+ end OAI.NumberTheory.Transcendence.Geo.MixedLog
