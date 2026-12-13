@@ -45,6 +45,37 @@ class ProjectChecks(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "Modified or unpinned"):
                     prepare.dependencies(local, ["Tate"])
 
+    def test_proof_patch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            diff = Path(tmp) / "T.patch"
+            diff.write_text("--- a/OAI/T.lean\n+++ b/OAI/T.lean\n@@ -1,2 +1,2 @@\n"
+                            " import Mathlib.A\n-  rfl\n+  exact rfl\n")
+            data = b"import Mathlib.A\n  rfl\n"
+            self.assertEqual(prepare.patch_source(data, "OAI/T.lean", diff),
+                             b"import Mathlib.A\n  exact rfl\n")
+            diff.write_text(diff.read_text().replace("+  exact rfl", "+import Mathlib.B"))
+            with self.assertRaisesRegex(SystemExit, "changed imports"):
+                prepare.patch_source(data, "OAI/T.lean", diff)
+
+    def test_staged_source(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(prepare, "ROOT", Path(tmp)):
+            dest = Path(tmp) / ".deps/lean/OAI/T.lean"
+            prepare.stage("OAI/T.lean", b"first")
+            self.assertEqual(dest.read_bytes(), b"first")
+            prepare.stage("OAI/T.lean", b"second")
+            self.assertEqual(dest.read_bytes(), b"second")
+            dest.rename(dest.with_suffix(".other"))
+            dest.symlink_to(dest.with_suffix(".other"))
+            with self.assertRaisesRegex(SystemExit, "Unexpected symlink"):
+                prepare.stage("OAI/T.lean", b"third")
+
+    def test_build_lock(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(prepare, "ROOT", Path(tmp)):
+            with prepare.cache_lock():
+                with self.assertRaisesRegex(SystemExit, "Another build"):
+                    with prepare.cache_lock():
+                        self.fail("nested build entered")
+
     def test_wrong_link(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

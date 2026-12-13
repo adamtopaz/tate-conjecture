@@ -2,6 +2,8 @@
 """Prepare the pinned OpenAI sources and optionally fetch a targeted mathlib cache."""
 
 import argparse
+from contextlib import contextmanager
+import fcntl
 import hashlib
 import json
 import os
@@ -96,7 +98,45 @@ def check_checkout(repo):
     return files
 
 
-def dependencies(repo, modules):
+@contextmanager
+def cache_lock():
+    (ROOT / ".lake").mkdir(exist_ok=True)
+    with (ROOT / ".lake" / "tate-build.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit("Another build is using this cache")
+        yield
+
+
+def patch_source(data, rel, patch):
+    """Apply a reviewed diff in isolation. The upstream checkout stays untouched."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / rel
+        path.parent.mkdir(parents=True)
+        path.write_bytes(data)
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=error", str(patch)],
+                       cwd=tmp, check=True)
+        changed = path.read_bytes()
+    if data == changed or list(imports(data.decode())) != list(imports(changed.decode())):
+        raise SystemExit(f"Empty patch or changed imports in {patch}")
+    return changed
+
+
+def stage(rel, data):
+    """Stage just the reachable Lean sources, replacing stale copies atomically."""
+    dest = ROOT / ".deps" / "lean" / rel
+    if dest.resolve() != dest:
+        raise SystemExit(f"Unexpected symlink in the staged source path {dest}")
+    if dest.is_file() and dest.read_bytes() == data:
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
+        tmp.write(data)
+    os.replace(tmp.name, dest)
+
+
+def dependencies(repo, modules, *, pristine=False):
     """Check Git blobs for every reachable OpenAI import and collect mathlib imports."""
     files = check_checkout(repo)
     pending, checked, mathlib = list(modules), set(), set()
@@ -118,6 +158,11 @@ def dependencies(repo, modules):
             digest = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
             if files.get("lean/" + rel) != digest:
                 raise SystemExit(f"Modified or unpinned source {rel}")
+            patch = ROOT / "patches" / (name + ".patch")
+            if patch.is_file() and not pristine:
+                data = patch_source(data, rel, patch)
+                print(f"Applied {patch.name} to the local build copy.", flush=True)
+            stage(rel, data)
         else:
             data = (ROOT / rel).read_bytes()
         checked.add(name)
@@ -130,6 +175,7 @@ def dependencies(repo, modules):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path, help="existing openai/math checkout")
+    parser.add_argument("--pristine", action="store_true", help="use unmodified upstream proofs")
     parser.add_argument("--cache", action="store_true", help="fetch targeted mathlib cache")
     parser.add_argument("modules", nargs="*", default=["Tate"], help="Lean modules to prepare")
     args = parser.parse_args()
@@ -138,7 +184,7 @@ def main():
     if LINK.is_symlink() or LINK.exists():
         if linked_checkout() != repo:
             raise SystemExit(f"{LINK} already exists and does not point at {target}")
-    deps = dependencies(repo, args.modules)
+    deps = dependencies(repo, args.modules, pristine=args.pristine)
     if not LINK.is_symlink():
         LINK.symlink_to(target, target_is_directory=True)
     if args.cache and deps:
@@ -147,4 +193,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    with cache_lock():
+        main()
