@@ -64,7 +64,32 @@ run_cmd do
     ``Tate.FieldBase.liftsFixed_snc,
     ``Tate.FieldBase.potential_le_range_of_specialization,
     ``Tate.FieldBase.geometric_open_of_specialization,
-    ``Tate.FieldBase.arithmetic_open_of_specialization]
+    ``Tate.FieldBase.arithmetic_open_of_specialization,
+    ``Tate.FieldBase.picQCycle_injective,
+    ``Tate.FieldBase.nsCycle_injective,
+    ``Tate.FieldBase.nsCycle_clNS,
+    ``Tate.FieldBase.range_nsCycle,
+    ``Tate.FieldBase.nsCycle_equivariant,
+    ``Tate.FieldBase.nsEquivGround,
+    ``Tate.FieldBase.nsEquivInvariants,
+    ``Tate.FieldBase.existsUnique_nsEquivPotential,
+    ``Tate.FieldBase.existsUnique_picQEquivPotential,
+    ``Tate.FieldBase.toRat_integralBettiEtZ,
+    ``Tate.FieldBase.integralBettiEtZ_c1,
+    ``Tate.FieldBase.picQCycleZ_injective,
+    ``Tate.FieldBase.nsCycleZ_injective,
+    ``Tate.FieldBase.range_nsCycleZ,
+    ``Tate.FieldBase.nsCycleZ_equivariant,
+    ``Tate.FieldBase.divisorSpanZ_le_potentialZ,
+    ``Tate.Saturated.mem_baseChange_iff,
+    ``Tate.FieldBase.saturated_c1,
+    ``Tate.FieldBase.toRat_mem_divisorSpan_iff,
+    ``Tate.FieldBase.geometric_integral_of_rational,
+    ``Tate.FieldBase.geometric_integral_of_specialization,
+    ``Tate.FieldBase.geometric_integral_open_of_specialization,
+    ``Tate.FieldBase.existsUnique_nsEquivPotentialZ,
+    ``Tate.FieldBase.existsUnique_picQEquivPotentialZ,
+    ``Tate.FieldBase.nsEquivInvariantsZ_of_specialization]
   for n in results do
     let axioms ← collectAxioms n
     for a in axioms do
