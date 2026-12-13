@@ -2,10 +2,11 @@
 
 from pathlib import Path
 from subprocess import run
+import signal
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 import build
 import prepare
@@ -43,6 +44,28 @@ class ProjectChecks(unittest.TestCase):
                 (local / source).write_text("import Other\n")
                 with self.assertRaisesRegex(SystemExit, "Modified or unpinned"):
                     prepare.dependencies(local, ["Tate"])
+
+    def test_wrong_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            other = root / "lean" / "alternate"
+            other.mkdir(parents=True)
+            link = root / "OAI"
+            link.symlink_to(other)
+            with patch.object(prepare, "LINK", link):
+                with self.assertRaisesRegex(SystemExit, "Invalid OAI link"):
+                    prepare.linked_checkout()
+
+    def test_worker_outlives_leader(self):
+        proc = Mock(pid=1234)
+        proc.poll.return_value = -signal.SIGTERM
+        with patch.object(build.os, "killpg") as send, \
+                patch.object(build.time, "monotonic", side_effect=[0, 1, 7]), \
+                patch.object(build.time, "sleep"):
+            build.stop_build(proc)
+        self.assertEqual(send.call_args_list, [
+            call(proc.pid, signal.SIGTERM), call(proc.pid, 0), call(proc.pid, signal.SIGKILL)])
+        proc.wait.assert_called_once()
 
     def test_resource_checks(self):
         limits = SimpleNamespace(reserve_memory=4, reserve_disk=3, memory=8)

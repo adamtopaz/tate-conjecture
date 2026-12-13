@@ -45,9 +45,20 @@ def git(repo, *args):
     return subprocess.check_output(["git", "-C", repo, *args])
 
 
+def linked_checkout():
+    """Return the root only if Lake reads the exact directory we hash."""
+    if not LINK.is_symlink():
+        raise SystemExit("Expected an OAI symlink. Run python3 scripts/prepare.py first")
+    target = LINK.resolve(strict=True)
+    repo = target.parent.parent
+    if target != repo / "lean" / "OAI":
+        raise SystemExit(f"Invalid OAI link target {target}")
+    return repo
+
+
 def checkout():
     if LINK.is_symlink():
-        return LINK.resolve(strict=True).parents[1]
+        return linked_checkout()
     if not LOCAL.exists():
         LOCAL.parent.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=LOCAL.parent) as tmp:
@@ -73,9 +84,9 @@ def check_checkout(repo):
     if pinned.strip() != (ROOT / "lean-toolchain").read_bytes().strip():
         raise SystemExit("Lean toolchain differs from upstream")
     packages = json.loads(git(repo, "show", f"{REV}:lean/lake-manifest.json"))["packages"]
-    versions = {p["name"]: p["rev"] for p in packages if "rev" in p}
+    versions = {p["name"]: (p["url"], p["rev"]) for p in packages if p["type"] == "git"}
     for p in json.loads((ROOT / "lake-manifest.json").read_text())["packages"]:
-        if versions.get(p["name"]) != p["rev"]:
+        if versions.get(p["name"]) != (p["url"], p["rev"]):
             raise SystemExit(f"Dependency mismatch for {p['name']}")
     files = {}
     for entry in git(repo, "ls-tree", "-rz", REV, "--", "lean/OAI/NumberTheory").split(b"\0"):
@@ -125,7 +136,7 @@ def main():
     repo = (args.checkout or checkout()).resolve()
     target = repo / "lean" / "OAI"
     if LINK.is_symlink() or LINK.exists():
-        if not LINK.is_symlink() or LINK.resolve() != target:
+        if linked_checkout() != repo:
             raise SystemExit(f"{LINK} already exists and does not point at {target}")
     deps = dependencies(repo, args.modules)
     if not LINK.is_symlink():

@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-from prepare import ROOT, LINK, dependencies
+from prepare import ROOT, dependencies, linked_checkout
 
 GIB = 1 << 30
 BUILD = ROOT / ".lake" / "build"
@@ -64,26 +64,30 @@ def check_limits(args, used):
 
 
 def stop_build(proc):
+    """Stop the whole build, including workers that outlive Lake."""
     try:
         os.killpg(proc.pid, signal.SIGTERM)
-        proc.wait(timeout=6)
-    except ProcessLookupError:
-        return
-    except subprocess.TimeoutExpired:
+        deadline = time.monotonic() + 6
+        while time.monotonic() < deadline:
+            proc.poll()  # reap the leader even if there are surviving workers
+            os.killpg(proc.pid, 0)
+            time.sleep(0.1)
         os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    finally:
         proc.wait()
 
 
 def run(args):
-    if not LINK.is_symlink():
-        raise SystemExit("Run python3 scripts/prepare.py first")
+    repo = linked_checkout()
     os.nice(10)
     cpus = sorted(os.sched_getaffinity(0))
     os.sched_setaffinity(0, set(cpus[:args.jobs]))
     os.environ["LEAN_NUM_THREADS"] = str(min(len(cpus), args.jobs))
     os.environ.setdefault("MIMALLOC_ALLOW_THP", "0")
     os.environ.setdefault("MIMALLOC_EAGER_COMMIT", "0")
-    dependencies(LINK.resolve(strict=True).parents[1], args.modules)
+    dependencies(repo, args.modules)
     if args.trim_setup:
         trim_setup()
     check_limits(args, 0)
@@ -103,7 +107,7 @@ def run(args):
                 next_report = time.monotonic() + 30
             time.sleep(1)
     finally:
-        if proc.poll() is None:
+        if proc.poll() != 0:
             stop_build(proc)
         if args.trim_setup:
             trim_setup()

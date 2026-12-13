@@ -93,4 +93,4 @@
    "configFile": "lakefile.toml"}],
  "name": "tate",
  "lakeDir": ".lake",
- "fixedToolchain": false}
+ "fixedToolchain": true}
