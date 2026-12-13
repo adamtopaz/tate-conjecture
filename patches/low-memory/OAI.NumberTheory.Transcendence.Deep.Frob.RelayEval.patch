@@ -1,0 +1,29 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Frob/RelayEval.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Frob/RelayEval.lean
+@@ -401,8 +401,13 @@
+ set_option maxHeartbeats 450000 in
+ lemma fromN_eq_open (x : (A.map X).HN i) :
+-    (A.map X).fromN i x = openClass X A i (A.mapN X i x) := by
+-  have h : openView X A i (A.mapN X i x) = Piece.pin X A i (Geo.N (Qpbar p)) x :=
+-    Piece.view_hpre X A i (LogFam.coeffs (LogFam.ofSFT (Sp (Qpbar p)))) x
+-  exact ((openClass_apply X A i (A.mapN X i x)).trans
++    (A.map X).fromN i x = openClass X A i
++      (let view (S : DiffSpace.SheafTheory) (F : J ⥤ DiffSpace)
++          (v : (A.coh (S.hyper.eval F)).H i) : (S.coeffs F).hcell A i := v
++       view DiffSpace.deRham (LogFam.spaces (openUnits X)) (A.mapN X i x)) := by
++  let view (S : DiffSpace.SheafTheory) (F : J ⥤ DiffSpace)
++      (v : (A.coh (S.hyper.eval F)).H i) : (S.coeffs F).hcell A i := v
++  let y := view DiffSpace.deRham (LogFam.spaces (openUnits X)) (A.mapN X i x)
++  have h : openView X A i y = Piece.pin X A i (Geo.N (Qpbar p)) x := rfl
++  exact ((openClass_apply X A i y).trans
+     (congrArg ((A.map X).fromN i) ((congrArg (Piece.pin X A i (Geo.N (Qpbar p))).symm h).trans
+       ((Piece.pin X A i (Geo.N (Qpbar p))).symm_apply_apply x)))).symm
+@@ -425,4 +430,7 @@
+
+ lemma Supplies.agrees {L : ℕ∞} {x : H D A i} {a : (source D L).hcell A i} (ha : Supplies x a) :
+-    (overModel α c).Agrees (permits_units X) L (pullH c A i x) a :=
++    (overModel α c).Agrees (permits_units X) L
++      (let view (S : DiffSpace.SheafTheory) (F : J ⥤ DiffSpace)
++          (v : (A.coh (S.hyper.eval F)).H i) : (S.coeffs F).hcell A i := v
++       view DiffSpace.deRham (LogFam.spaces (openUnits X)) (pullH c A i x)) a :=
+   (ha.map le_rfl c.units).symm

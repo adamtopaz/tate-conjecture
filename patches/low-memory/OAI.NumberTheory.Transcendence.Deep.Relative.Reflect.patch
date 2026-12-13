@@ -1,0 +1,93 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean
+@@ -34,10 +34,17 @@
+     {M : J ⥤ SchFT A} {α : A →+* W p} {σ : A →+* Qpbar p}
+
++-- View an element of hypercohomology as a coefficient class before
++-- specializing to the de Rham diagram. Each local view is the identity.
+ set_option maxHeartbeats 450000 in
+ lemma openClass_mapN (Y : Cell J) (i : ℤ) (x : (Y.map Z).HN i) :
+-    openClass Z Y i (Y.mapN Z i x) = (Y.map Z).fromN i x := by
+-  have h : openView Z Y i (Y.mapN Z i x) = Piece.pin Z Y i (Geo.N (Qpbar p)) x :=
+-    Piece.view_hpre Z Y i (LogFam.coeffs (LogFam.ofSFT (Sp (Qpbar p)))) x
+-  exact (openClass_apply Z Y i (Y.mapN Z i x)).trans
++    openClass Z Y i
++      (let view (D : DiffSpace.SheafTheory) (F : J ⥤ DiffSpace)
++          (v : (Y.coh (D.hyper.eval F)).H i) : (D.coeffs F).hcell Y i := v
++       view DiffSpace.deRham (LogFam.spaces (openUnits Z)) (Y.mapN Z i x)) = (Y.map Z).fromN i x := by
++  let view (D : DiffSpace.SheafTheory) (F : J ⥤ DiffSpace)
++      (v : (Y.coh (D.hyper.eval F)).H i) : (D.coeffs F).hcell Y i := v
++  let y := view DiffSpace.deRham (LogFam.spaces (openUnits Z)) (Y.mapN Z i x)
++  have h : openView Z Y i y = Piece.pin Z Y i (Geo.N (Qpbar p)) x := rfl
++  exact (openClass_apply Z Y i y).trans
+     (congrArg ((Y.map Z).fromN i) ((congrArg (Piece.pin Z Y i (Geo.N (Qpbar p))).symm h).trans
+       ((Piece.pin Z Y i (Geo.N (Qpbar p))).symm_apply_apply x)))
+@@ -54,9 +61,15 @@
+ lemma agrees {m : ℕ} (r : Ready (fam Z) m) (Y : Cell J) (i : ℤ)
+     (y : (u M m).hcell Y i) :
+-    (overModel h e).Agrees (permits_units Z) m (ChartModel.wrapped h r Y i y) y := by
++    (overModel h e).Agrees (permits_units Z) m
++      (let view (D : DiffSpace.SheafTheory) (F : J ⥤ DiffSpace)
++          (v : (Y.coh (D.hyper.eval F)).H i) : (D.coeffs F).hcell Y i := v
++       view DiffSpace.deRham (LogFam.spaces (openUnits Z)) (ChartModel.wrapped h r Y i y)) y := by
++  let view (D : DiffSpace.SheafTheory) (F : J ⥤ DiffSpace)
++      (v : (Y.coh (D.hyper.eval F)).H i) : (D.coeffs F).hcell Y i := v
+   subst σ
+-  change Matches (permits_units Z) (ChartModel.wrapped h r Y i y)
+-    (((overModel h rfl).gen m).hcell Y i y)
+-  erw [ChartModel.wrapped_apply, Over.pullD, CDGACoeffs.Map.hcell_post]
++  let z := view DiffSpace.deRham (LogFam.spaces (openUnits Z)) (ChartModel.wrapped h r Y i y)
++  change Matches (permits_units Z) z (((overModel h rfl).gen m).hcell Y i y)
++  have hwrap : z = (h.pullD r).hcell Y i y := rfl
++  erw [hwrap, Over.pullD, CDGACoeffs.Map.hcell_post]
+   exact Matches.full (permits_units Z) (r.level (ident _)) _
+
+@@ -70,8 +83,6 @@
+     (hx : Y.mapN Z i x = ChartModel.wrapped h r Y i y) :
+     Ticket pp m hl ((Y.map Z).fromN i x) y := by
+-  have ht : Ticket pp m hl (openClass Z Y i (ChartModel.wrapped h r Y i y)) y :=
+-    pp.ticket (m := toLog j) hs hp sq hl (agrees h e r Y i y)
+-  have he := (openClass_mapN Y i x).symm.trans (congrArg (openClass Z Y i) hx)
+-  exact he.symm ▸ ht
++  rw [← openClass_mapN, hx]
++  exact pp.ticket (m := toLog j) hs hp sq hl (agrees h e r Y i y)
+
+ end
+@@ -149,4 +160,19 @@
+   rfl
+
++-- Transfer the tensor through the two presentations of the same diagram
++-- before specializing its étale cohomology and period map.
++private lemma period_match {J : Type} [SmallCategory J]
++    {G H : J ⥤ PairScheme} [Admissible p G] [Admissible p H]
++    (u : ValBase G (O p)) (v : ValBase H (O p)) (W : Cell J) (i : ℤ)
++    {V : Type 1} [AddCommGroup V] [Module ℤ_[p] V]
++    (a : V ≃ₗ[ℤ_[p]] W.ETZX (left G) p i) (b : V ≃ₗ[ℤ_[p]] W.ETZX (left H) p i)
++    (t : PP.PC p m ⊗[ℤ_[p]] V) (e : G = H) (eu : HEq u v) (h : HEq a b) :
++    HEq (PM.period p (Lens.cut m) n u W i (a.baseChange ℤ_[p] (PP.PC p m) _ _ t))
++      (PM.period p (Lens.cut m) n v W i (b.toLinearMap.baseChange (PP.PC p m) t)) := by
++  subst H
++  cases eu
++  cases h
++  exact HEq.rfl
++
+ end ClosedPt
+
+@@ -160,8 +186,13 @@
+   apply ((q.planet g).sound m (belt_sub d (q.mem g))).ext
+   intro n
+-  rw [basin_period]
+-  have w := a n
+-  rw [q.evaluate D g] at w
+-  exact w.symm
++  rw [basin_period, Lens.period_apply]
++  have hp := ClosedPt.period_match m n (q.lens g d).base ((baseO p).reindex q.fiber)
++    S.markCell S.r (q.lens g d).diagramEt (S.markCell.mapETZX q.fiber (SFT.forget _) p S.r)
++    t rfl HEq.rfl HEq.rfl
++  have he : HEq ((q.lens g d).eval D m n y)
++      (((q.overCenter D g).eval (Lens.cut m) n).hcell S.markCell S.r y) := by
++    rw [q.evaluate D g]
++    exact HEq.rfl
++  exact eq_of_heq (he.trans ((heq_of_eq (a n).symm).trans hp.symm))
+
+ end OAI.NumberTheory.Transcendence.Deep.Rel

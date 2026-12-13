@@ -4,7 +4,8 @@ import Lean
 Compare the public .olean tables of modules from two trusted build directories.
 Names, kinds, safety, level parameters and import tables must agree.
 Check the exported types and transparent values as Lean expressions, allowing
-metadata erasure, beta reduction and let substitution. No named constants
+metadata erasure, beta reduction and let substitution. Compare binder names
+and annotations using `Expr.equal`, including after reduction. No named constants
 are unfolded. A difference that persists after 64 steps fails the check.
 
 This checks changes to declarations in the small-memory patches. It omits
@@ -22,16 +23,16 @@ private def step (e : Expr) : Expr :=
     | _ => none
 
 private def compareExpr (what : String) (a b : Expr) : IO Unit := do
-  if a == b then return
+  if a.equal b then return
   let mut l := a
   let mut r := b
   for _ in [:64] do
     let l' := step l
     let r' := step r
-    if l' == r' then
+    if l'.equal r' then
       IO.println s!"  βζ {what}"
       return
-    if l == l' && r == r' then break
+    if l.equal l' && r.equal r' then break
     l := l'
     r := r'
   throw <| IO.userError s!"Difference in {what}"

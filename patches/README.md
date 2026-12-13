@@ -15,6 +15,8 @@ The source is [OpenAI/math at 0a7d702](https://github.com/openai/math/tree/0a7d7
 | [Deep.Frob.Op](OAI.NumberTheory.Transcendence.Deep.Frob.Op.patch), `LogFam.hunit`, `hcell_hunit` | Identify the cohomological unit in both presentations by reflexivity before applying naturality. |
 | [Geo.Deligne.MixedLog](OAI.NumberTheory.Transcendence.Geo.Deligne.MixedLog.patch), `Geo.MixedLog.outcome` | Transfer the filtration statement through equality of functors and componentwise equality of the comparison maps. |
 
+The optional [lower-memory mode](low-memory/README.md) adds five changes. Both the default patches and these options are local modifications of the Apache-licensed source. Use `--pristine` on both preparation and build for a check with no changes.
+
 For each reachable module, `scripts/prepare.py` checks the original source against the pinned Git blob, applies the diff in a temporary directory if present, rejects changes to imports, and stages the result under `.deps/lean`. The build repeats these checks. A second run with `--pristine` stages the original proofs instead. Avoid editing the generated sources.
 
 To check the modified modules directly, use
@@ -34,4 +36,4 @@ python3 scripts/build.py --trim-setup \
 LEAN_NUM_THREADS=1 lake env lean -j1 -M4096 scripts/AuditPatches.lean
 ```
 
-The unmodified proofs exceeded our memory budgets during kernel checking. This is a resource observation. It establishes no error in the original proofs.
+Several unmodified proofs exceeded our initial local memory budgets during kernel checking. This is a resource observation. It establishes no error in the original proofs.
