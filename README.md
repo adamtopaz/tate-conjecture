@@ -36,7 +36,9 @@ at **every** complex embedding of the ground field, in the library’s compariso
 
 **What this repository proves.** We [construct the twist](Tate/Generated.lean) using the dual of $H^2(\mathbf P^1)$, [identify the Galois action](Tate/FieldAction.lean), and [apply the inclusion](Tate/FieldHodge.lean#L55-L84) to obtain the rational Hodge span at the chosen prime. We pass to [rational Lefschetz](Tate/Lefschetz.lean) and [compatible Kummer classes](Tate/FieldChern.lean) over the given algebraic closure. We then prove [rational descent by norms](Tate/FieldDescent.lean), [lift finite-orbit classes from open schemes to compactifications](docs/open.md), and [prove the integral result including torsion](docs/integral.md). The contribution here is the explicit deduction and its formalization. We claim no new proof of the comparison theorem or priority for the classical implications.
 
-[Trace the upstream inputs and local proofs](docs/inputs.md) · [Check the comparison statement](docs/comparison.md) · [Inspect the verification record](docs/checks.md)
+You can [trace the named inputs in the compiled proofs](docs/inputs.md#tracing-the-inputs) or [check the deduction directly with OpenAI’s original theorem declarations](docs/inputs.md#applying-the-original-openai-declarations). The latter check bypasses this repository’s files that assemble the upstream inputs.
+
+[See the table of upstream inputs](docs/inputs.md) · [Check the comparison statement](docs/comparison.md) · [Inspect the verification record](docs/checks.md)
 
 ## Theorems proved here
 

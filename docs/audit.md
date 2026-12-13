@@ -48,7 +48,7 @@ LEAN
 git -C .lake/packages/OAI status --porcelain -- lean/OAI
 ```
 
-Each theorem should report exactly `propext`, `Classical.choice` and `Quot.sound`. The final command should print nothing. The [input table](inputs.md) explains which upstream theorems enter the argument.
+Each theorem should report exactly `propext`, `Classical.choice` and `Quot.sound`. The final command should print nothing. To inspect where the hard theorems enter, see the [compiled proof trace](inputs.md#tracing-the-inputs) and the [application of OpenAI’s original declarations](inputs.md#applying-the-original-openai-declarations).
 
 ## Test of these instructions
 
