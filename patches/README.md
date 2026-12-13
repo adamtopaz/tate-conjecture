@@ -15,7 +15,7 @@ The source is [OpenAI/math at 0a7d702](https://github.com/openai/math/tree/0a7d7
 | [Deep.Frob.Op](OAI.NumberTheory.Transcendence.Deep.Frob.Op.patch), `LogFam.hunit`, `hcell_hunit` | Identify the cohomological unit in both presentations by reflexivity before applying naturality. |
 | [Geo.Deligne.MixedLog](OAI.NumberTheory.Transcendence.Geo.Deligne.MixedLog.patch), `Geo.MixedLog.outcome` | Transfer the filtration statement through equality of functors and componentwise equality of the comparison maps. |
 
-The optional [lower-memory mode](low-memory/README.md) adds five changes. Both the default patches and these options are local modifications of the Apache-licensed source. Use `--pristine` on both preparation and build for a check with no changes.
+The optional [lower-memory mode](low-memory/README.md) adds five changes. Both the ten patches used by the Python scripts and these extra changes are local modifications of the Apache-licensed source. Use `--pristine` on both preparation and build for a check with no changes.
 
 For each reachable module, `scripts/prepare.py` checks the original source against the pinned Git blob, applies the diff in a temporary directory if present, rejects changes to imports, and stages the result under `.deps/lean`. The build repeats these checks. A second run with `--pristine` stages the original proofs instead. Avoid editing the generated sources.
 

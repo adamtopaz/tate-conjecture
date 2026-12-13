@@ -10,7 +10,9 @@ Start with [the two theorem signatures](../ComparatorChallenges/TateDivisors/Cha
 
 Use a **fresh** checkout of the Tate project on Linux with [elan](https://github.com/leanprover/elan) and Git. Record the Tate revision being reviewed. Inspect the short [Lake file](../lakefile.lean) and [manifest](../lake-manifest.json) before running Lake. Use a clean, unprivileged environment and trusted dependencies.
 
-Lake obtains `OAI` from the `lean` subdirectory of [openai/math](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean) at the commit below. Keep the committed manifest in place. The build does not require `lake update`. [OpenAI’s Lake configuration](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/lakefile.lean#L268-L323) runs Git commands and applies compatibility patches to other dependencies. The OpenAI Lean files used in the proof stay unchanged.
+Lake obtains `OAI` from the `lean` subdirectory of [openai/math](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean) at the commit below. Keep the committed manifest in place. **Do not run `lake update` or `lake --update` for this audit.** [OpenAI’s Lake configuration](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/lakefile.lean#L268-L323) runs Git commands and applies compatibility patches to other dependencies. The OpenAI Lean files used in the proof stay unchanged.
+
+The manifest lists 60 packages. On first use, the upstream configuration also prepares 11 compatibility checkouts under `.lake/packages/OAI/lean/.lake/packages`. The [post-update check](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/lakefile.lean#L323-L335) expects those nested directories for packages such as `iut`. As a dependency of this project, Lake resolves `iut` at `.lake/packages/iut`. Updating the manifest can therefore fail the upstream directory check. The ordinary build with the existing manifest avoids the post-update step.
 
 ```sh
 set -eu

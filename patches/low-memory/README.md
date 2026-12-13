@@ -1,6 +1,6 @@
 # Checking with less memory
 
-Both Python commands accept `--low-memory`. This option keeps the [ten default patches](../README.md) and adds the five changes below. Use it on both commands and keep each build in its own checkout. The option `--pristine` disables all patches. The options are mutually exclusive. The original OpenAI checkout is read-only in all modes.
+Both Python commands accept `--low-memory`. This option keeps the [ten patches for the staged build](../README.md) and adds the five changes below. Use it on both commands and keep each build in its own checkout. The option `--pristine` disables all patches. The options are mutually exclusive. The original OpenAI checkout is read-only in all modes.
 
 ## What changes
 
@@ -37,11 +37,11 @@ The [two holes in the challenge](../../ComparatorChallenges/README.md) are inten
 
 ## Compare two trusted builds
 
-Build the same three targets at the same revision and toolchain in a second checkout with the default options, omitting `--low-memory`. Set `REFERENCE` to its absolute `.lake/build/lib/lean` path. From the low-memory checkout, run
+In a second checkout at the same revision and toolchain, repeat **both Python commands** for the same three targets, omitting `--low-memory` from each. This keeps the reference OpenAI artifacts and the project artifacts in one directory. Set `REFERENCE` to its absolute `.lake/build/lib/lean` path. From the low-memory checkout, run
 
 ```bash
 set -o pipefail
-: "${REFERENCE:?Set REFERENCE to the default lib/lean directory}"
+: "${REFERENCE:?Set REFERENCE to the staged reference lib/lean directory}"
 find .deps/lean/OAI Tate Tate.lean ComparatorChallenges -name '*.lean' -print |
   sed -e 's@^\.deps/lean/@@' -e 's/\.lean$//' -e 's@/@.@g' |
   LC_ALL=C sort | xargs -n 200 lean -M3600 -j1 --run scripts/CheckInterfaces.lean "$REFERENCE" .lake/build/lib/lean
@@ -57,4 +57,4 @@ Run `python3 scripts/check_interface_examples.py` to exercise the comparison on 
 
 Each of the five changed targets compiled individually under a 12 GiB sampled anonymous-memory budget with one build thread. The combined build completed with 8,655 jobs including cache hits. The audits of the thirteen declarations in [AuditLowMemory](../../scripts/AuditLowMemory.lean), the 135 project declarations, the 17 statement examples and the six Kummer checks passed. The 34 project results reached 239,160 declarations, and the two Comparator solution results reached 238,691. The only axioms found were `propext`, `Quot.sound` and `Classical.choice`.
 
-Across 3,332 public module files, 145,444 types and 35,056 transparent definition bodies agreed with the default build. Six theorem types and two definition bodies required reduction, precisely those in the table. These measurements do not give an upper bound for a fresh build.
+Across 3,332 public module files, 145,444 types and 35,056 transparent definition bodies agreed with the ten-patch reference build. Six theorem types and two definition bodies required reduction, precisely those in the table. These measurements do not give an upper bound for a fresh build.

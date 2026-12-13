@@ -10,6 +10,8 @@ Read [the statement and both questions](ComparatorChallenges/TateDivisors/Challe
 
 The [Lake file](lakefile.lean#L8-L11) requires [OpenAI’s Lean package](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean) directly at `0a7d702ba75db81ba09de7600adeefcd637588c1`. Use Git and [elan](https://github.com/leanprover/elan) in a fresh checkout with the committed [manifest](lake-manifest.json). The default build uses the original OpenAI proof files. **No preparation script is needed.**
 
+**Keep `lake-manifest.json` and skip `lake update` and `lake --update`.** The [upstream update hook](docs/audit.md#get-the-original-sources) assumes a different checkout layout. The first build needs Git and network access to fetch the dependencies.
+
 ```sh
 export LEAN_NUM_THREADS=1
 lake exe cache get  # optional mathlib cache
