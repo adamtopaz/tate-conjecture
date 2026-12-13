@@ -83,3 +83,15 @@ lake env lean --run scripts/Replay.lean --audit-only \
 ```
 
 This last command only checks the dependency closure and axiom list. It does not compare the two statements or run kernel replay.
+
+## Test the mathematical conventions
+
+The optional [Kummer checks](../scripts/CheckKummer.lean) import the solution module. After building that module, run
+
+```sh
+lake env lean -DautoImplicit=false scripts/CheckKummer.lean
+```
+
+The first four checks are independent of the Tate theorem. They identify the kernel of the level-N class map with Nth powers of line bundles up to isomorphism, check the positive cyclotomic twist at finite level and compute that H² of the geometric projective line with twist (1) is free of rank one with trivial Galois action over ℚℓ and ℤℓ.
+
+The last two use the projective solution. Some ground-field bundle has nonzero geometric Kummer class at some level. For each ℓ there is a single geometric line bundle whose class has additive order exactly ℓⁿ at every level n, for every choice of primitive root. This tests the integral span as well as the rational fixed space. The script checks the allowed axioms of all six results.
