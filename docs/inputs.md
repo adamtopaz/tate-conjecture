@@ -1,4 +1,4 @@
-# The nine upstream proofs
+# Upstream proofs for the projective and open cases
 
 [FieldTate.lean](../Tate/FieldTate.lean) proves the implications from one specialization theorem and eight geometric inputs. All nine have Lean proof declarations with closed statements in [the pinned OpenAI tree](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean). Each declaration below has the prefix `OAI.NumberTheory.Transcendence.`.
 
@@ -15,6 +15,20 @@
 | Algebraization | [`PeriodRelations.Picard.Algebraization.holds`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Proofs/PicardAlgebraization.lean#L23-L28) | Supplies algebraic line bundles in the integral Lefschetz argument. |
 
 The [number-field proof](../Tate/NumberField.lean) can obtain its two period-system inputs from [TheoremG.assembled](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/PeriodComparison.lean#L551-L556) via `.applicability` and `.comparison` at `comparisonPP`. The proof for finitely generated fields instead uses specialization directly on smooth projective cohomology. It needs only the group inclusion at the chosen embedding. The stronger equality at very general embeddings plays no role.
+
+## Inputs for smooth quasi-projective schemes
+
+[Boundary.lean](../Tate/Boundary.lean) uses **13** named inputs. It strengthens `Geo.HodgeComparison` to `Geo.Mixed`, which extends it, and adds four more geometric inputs. All five declarations below are in the same `Proofs.GeometricPeriodFields` module already needed for the projective proof.
+
+| Proof at the pin | Role |
+| --- | --- |
+| [`Resolution.assembled`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/GeometricPeriodFields.lean#L462-L464) | Choose a smooth projective compactification and resolve the boundary. |
+| [`Betti.Poincare.assembled`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/GeometricPeriodFields.lean#L843-L848) | Use perfect pairings and invariance of the image under proper modification. |
+| [`Cell.KunB.assembled`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/GeometricPeriodFields.lean#L850-L853) | Apply the pairing identity for the cohomology action. |
+| [`Cube.BettiPair.assembled`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/GeometricPeriodFields.lean#L855-L859) | Compute the relative groups by a closed cube and identify the ambient map. |
+| [`Geo.Mixed.assembled`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/GeometricPeriodFields.lean#L887-L891) | Supply pure weights on the projective strata and the underlying Hodge comparison. |
+
+The [boundary argument](open.md) only invokes specialization for smooth projective cohomology. The mixed cohomology of the open scheme itself need not satisfy a specialization theorem.
 
 ## Verification standard
 
