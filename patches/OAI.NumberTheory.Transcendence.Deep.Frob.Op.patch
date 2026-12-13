@@ -1,0 +1,50 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Frob/Op.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Frob/Op.lean
+@@ -76,7 +76,17 @@
+ abbrev hcell (F : J ⥤ LogFam S) (A : Cell J) (i : ℤ) := (A.coh (DR F)).H i
+
++/-- Compare the two descriptions of the derived complex before using a specific sheaf. -/
++def unitView (D : DiffSpace.SheafTheory) (X : J ⥤ DiffSpace) (A : Cell J) (i : ℤ)
++    {B : Type} [AddCommGroup B] (f : B →+ (D.coeffs X).hcell A i) :
++    B →+ (A.coh (D.hyper.eval X)).H i := f
++
++private lemma unitView_heq (D : DiffSpace.SheafTheory) (X : J ⥤ DiffSpace)
++    (A : Cell J) (i : ℤ) {B : Type} [AddCommGroup B]
++    (f : B →+ (D.coeffs X).hcell A i) (x : B) :
++    HEq (unitView D X A i f x) (f x) := HEq.rfl
++
+ def hunit (F : J ⥤ LogFam S) (A : Cell J) (i : ℤ) :
+     (sites F).hcellZ A i →+ hcell F A i :=
+-  (forms F).hunit A i
++  unitView DiffSpace.deRham (spaces F) A i ((forms F).hunit A i)
+
+ def hpull (F : J ⥤ LogFam S) {A B : Cell J} (g : A ⟶ B) (i : ℤ) :
+@@ -125,7 +135,26 @@
+   exact (Cell.cohNat_semilinear (f.dr_semi σ h)).H_smul r x
+
++private lemma dmap_hcell_heq (Y : Cell J) (i : ℤ) {S T : LogSch}
++    {A : J ⥤ LogFam S} {B : J ⥤ LogFam T} {u : S ⟶ T} (f : LogFam.DMap A B u)
++    (x : (coeffs B).hcell Y i) (y : (Y.coh (DR B)).H i) (hy : HEq y x) :
++    HEq (f.coeffArrow.hcell Y i x) ((Y.cohNat f.dr).H i y) :=
++  f.of_rg (RingHom.id _) (RingHom.id _)
++    (fun G _ _ _ m => ∀ z : (Y.coh G).H i, HEq z x →
++      HEq (f.coeffArrow.hcell Y i x) ((Y.cohNat m).H i z))
++    (by
++      intro z hz
++      have e := eq_of_heq hz
++      subst z
++      unfold Coeffs.Arrow.hcell
++      exact HEq.rfl) y hy
++
+ lemma hcell_hunit (f : DMap F G u) (A : Cell J) (i : ℤ) (x) :
+-    f.hcell A i (hunit G A i x) = hunit F A i (f.sitesMap.hcellZ A i x) :=
+-  CDGACoeffs.hunit_naturality f.formsMap.arrow A i x
++    f.hcell A i (hunit G A i x) = hunit F A i (f.sitesMap.hcellZ A i x) := by
++  have hv := unitView_heq DiffSpace.deRham (spaces G) A i ((forms G).hunit A i) x
++  have hw := unitView_heq DiffSpace.deRham (spaces F) A i ((forms F).hunit A i)
++    (f.sitesMap.hcellZ A i x)
++  have hm := dmap_hcell_heq A i f _ _ hv
++  exact eq_of_heq (hm.symm.trans
++    ((heq_of_eq (CDGACoeffs.hunit_naturality f.formsMap.arrow A i x)).trans hw.symm))
+
+ lemma hcell_naturality (f : DMap F G u) {A B : Cell J} (g : A ⟶ B) (i : ℤ) (x) :
