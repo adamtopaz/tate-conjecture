@@ -9,6 +9,7 @@ public import Tate.ChernSaturation
 public import Tate.Cube
 public import Tate.Descent
 public import Tate.Dimension
+public import Tate.Divisors
 public import Tate.Fiber
 public import Tate.FieldAction
 public import Tate.FieldChern
@@ -23,6 +24,7 @@ public import Tate.FieldTate
 public import Tate.GaloisSpan
 public import Tate.GaugeOrbit
 public import Tate.Generated
+public import Tate.Geometry
 public import Tate.HodgeBase
 public import Tate.HodgeSpan
 public import Tate.IntegralAction
@@ -44,6 +46,7 @@ public import Tate.Orbits
 public import Tate.Peel
 public import Tate.PureWeight
 public import Tate.Saturation
+public import Tate.Specialization
 public import Tate.Twist
 public import Tate.Unique
 public import Tate.Weights
