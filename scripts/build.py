@@ -2,16 +2,16 @@
 """Run a low-priority, resource-monitored Lake build on Linux."""
 
 import argparse
-import fcntl
 import os
 from pathlib import Path
+import resource
 import shutil
 import signal
 import subprocess
 import sys
 import time
 
-from prepare import ROOT, dependencies, linked_checkout
+from prepare import ROOT, cache_lock, dependencies, linked_checkout
 
 GIB = 1 << 30
 BUILD = ROOT / ".lake" / "build"
@@ -81,13 +81,15 @@ def stop_build(proc):
 
 def run(args):
     repo = linked_checkout()
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     os.nice(10)
     cpus = sorted(os.sched_getaffinity(0))
     os.sched_setaffinity(0, set(cpus[:args.jobs]))
     os.environ["LEAN_NUM_THREADS"] = str(min(len(cpus), args.jobs))
     os.environ.setdefault("MIMALLOC_ALLOW_THP", "0")
     os.environ.setdefault("MIMALLOC_EAGER_COMMIT", "0")
-    dependencies(repo, args.modules)
+    check_limits(args, 0)
+    dependencies(repo, args.modules, pristine=args.pristine)
     if args.trim_setup:
         trim_setup()
     check_limits(args, 0)
@@ -121,6 +123,7 @@ def interrupted(_signum, _frame):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("modules", nargs="*", default=["Tate"])
+    parser.add_argument("--pristine", action="store_true", help="use unmodified upstream proofs")
     parser.add_argument("--jobs", type=int, default=1, help="CPU and thread limit")
     parser.add_argument("--memory", type=int, default=8, help="private memory budget in GiB")
     parser.add_argument("--reserve-memory", type=int, default=4, help="free memory floor in GiB")
@@ -131,12 +134,7 @@ def main():
     if min(args.jobs, args.memory, args.reserve_disk, args.reserve_memory) < 1:
         parser.error("all limits must be positive")
     signal.signal(signal.SIGTERM, interrupted)
-    (ROOT / ".lake").mkdir(exist_ok=True)
-    with (ROOT / ".lake" / "tate-build.lock").open("a") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise SystemExit("Another build is using this cache")
+    with cache_lock():
         return run(args)
 
 

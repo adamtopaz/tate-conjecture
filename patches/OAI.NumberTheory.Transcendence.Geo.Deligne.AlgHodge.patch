@@ -1,0 +1,10 @@
+--- a/OAI/NumberTheory/Transcendence/Geo/Deligne/AlgHodge.lean
++++ b/OAI/NumberTheory/Transcendence/Geo/Deligne/AlgHodge.lean
+@@ -116,6 +116,5 @@
+     (restrictMap (dRinc K p)).comp (dRFunit K p) =
+       (LogToD K).comp (Loginc K p) := by
+-  rw [dRFunit, dRinc, unit_naturality, LogToD, dRunit, restrict_fullUnit]
+-  rfl
++  rw [dRFunit, dRinc, unit_naturality, LogToD, dRunit, restrict_fullUnit, Cx.NatX.comp_assoc]
+
+ variable {K}

@@ -1,0 +1,18 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Artin/Cross.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Artin/Cross.lean
+@@ -141,6 +141,13 @@
+ lemma BETIsoZ_δB (f : X ⟶ Z) (e : i+1=j) (x) :
+     (cone f).BETIsoZ s p j (δB s ℤ_[p] f e x) =
+-      δETZX (SFT.forget _) p f e (X.BETIsoZ s p i x) :=
+-  (BETOp_delta s p f e).isoZ x
++      δETZX (SFT.forget _) p f e (X.BETIsoZ s p i x) := by
++  induction x using (X.isBaseChange_castB s i ℤ ℤ_[p]).inductionOn with
++  | tmul x =>
++    have h : (cone f).castB s j ℤ ℤ_[p] (δB s ℤ f e x) =
++        δB s ℤ_[p] f e (X.castB s i ℤ ℤ_[p] x) :=
++      (BETOp_delta s p f e).cast ℤ_[p] x
++    rw [← h, BETIsoZ_castB, BETIsoZ_castB, BETZ_δB]
++  | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
++  | smul a x hx => rw [map_smul, map_smul, hx, map_smul, map_smul]
+
+ variable (X) {i} in
