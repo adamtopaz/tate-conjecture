@@ -7,7 +7,7 @@ $$
 \subseteq \operatorname{im}(j^*).
 $$
 
-Here the source of $j^*$ is the corresponding group on $X_L$. The proof uses specialization for **projective** cohomology and Artin comparison for the open scheme. The [input list](inputs.md) tracks the hypotheses.
+Here the source of $j^*$ is the corresponding group on $X_L$. The proof uses specialization for **projective** cohomology and Artin comparison for the open scheme. [Divisors](../Tate/Divisors.lean) supplies all the [inputs](inputs.md) and exports this result as `Tate.FieldBase.potential_le_range`.
 
 ## The image calculation
 

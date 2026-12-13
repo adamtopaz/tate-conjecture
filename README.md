@@ -1,14 +1,15 @@
 # The Tate conjecture for divisors
 
-Lean has checked **conditional proofs** of the geometric Tate conjecture for divisors with ℤℓ and ℚℓ coefficients in characteristic zero. The [upstream inputs](docs/inputs.md) have proof declarations in the pinned OpenAI repository. Checking those proofs and supplying them in Lean is [in progress](https://github.com/adamtopaz/tate-conjecture/issues/33).
+Lean 4.34.1 checks the Tate conjecture for divisors over **finitely generated fields of characteristic zero at every prime**. [Divisors](Tate/Divisors.lean) supplies the comparison proofs and states the results. [Fixed](Tate/Fixed.lean) gives the equivariant cycle maps, the isomorphisms on Galois invariants and the finite-extension criteria. The final statements have no comparison hypotheses.
 
 Let X be a smooth quasi-projective scheme over a finitely generated field k of characteristic zero. Fix an algebraic closure L and any prime ℓ.
 
 * For R equal to ℤℓ or ℚℓ, the classes with finite Galois orbit in H²ₑₜ(X_L, R(1)) form precisely the R-span of first Chern classes of line bundles on X_L.
 * With ℚℓ coefficients, the fixed vectors form precisely the span of classes of line bundles pulled back from X.
-* For projective X, the integral cycle map identifies fixed classes with the Galois invariants of ℤℓ ⊗ℤ NS(X_L). This [integral statement](docs/integral.md) retains ℓ-primary torsion and concerns the geometric Néron–Severi group.
+* For projective X, the cycle map identifies the geometric Néron–Severi group tensored with R with the finite-orbit submodule. Taking Galois invariants on both sides gives the fixed-space formulation. This [integral statement](docs/integral.md) retains ℓ-primary torsion. It makes no claim of integral descent to X.
+* Having finite orbit is equivalent to being fixed over a finite subextension of L/k. The stabilizer is then open in the Krull topology.
 
-The proof uses the Hodge filtration to identify rational generators, Lefschetz (1,1) to realize them by line bundles, and the Kummer map to identify their étale classes. A finite norm argument descends invariant combinations. See the [research notes](https://github.com/adamtopaz/global-tilting/tree/main/tate).
+For the rational projective case the key step is the inclusion of the Mumford–Tate group in connected monodromy at the chosen embedding. It puts any finite-orbit vector in the ℚℓ-span of rational Hodge vectors. Lefschetz (1,1), algebraization and comparison with Kummer classes give line bundles on the geometric fiber. For open schemes we first lift finite-orbit vectors to a smooth projective compactification. A norm argument descends invariant rational combinations. The [input guide](docs/inputs.md) tracks the geometric and comparison results. See the [verification record](docs/checks.md) for pins, checks and scope.
 
 ## Contributing
 
@@ -35,14 +36,16 @@ On Linux, from the repository root run
 
 ```sh
 python3 scripts/prepare.py --cache
-python3 scripts/build.py --trim-setup
-LEAN_NUM_THREADS=1 lake env lean -j1 -M4096 scripts/Audit.lean
+python3 scripts/build.py --trim-setup --jobs 4 --memory 160 --reserve-memory 24
+LEAN_NUM_THREADS=1 lake env lean -j1 scripts/Audit.lean
+LEAN_NUM_THREADS=1 lake env lean -j1 scripts/CheckStatements.lean
+LEAN_NUM_THREADS=1 lake env lean -j1 --run scripts/Replay.lean --audit-only
 ```
 
 The first command prepares a sparse checkout in `.deps/math`, verifies source hashes and downloads the necessary mathlib cache. To reuse an existing checkout at the pinned commit, pass `--checkout /path/to/math` to `prepare.py`. Both commands accept a space-separated list of module names in place of the default `Tate`. The import scan is tailored to the pinned source and helps with cache selection. Lean checks the proofs.
 
-The second command builds the specified modules using `lake build +Tate:olean` for the default target. It uses one low-priority CPU by default, checks for 4 GiB each of available memory and disk, and stops at 8 GiB of private process memory including swap. These are sampled limits. Check host and container headroom before using it. Set `--reserve-memory`, `--reserve-disk`, `--memory` (all GiB) and `--jobs` for the machine. The optional `--trim-setup` reclaims compiler setup JSON for completed OpenAI modules. Cache preparation is separate from the monitored build. Keep only one writer to a shared cache.
+The second command runs a monitored Lake build on Linux. The values shown assume a large-memory machine with ample disk space. The default 8 GiB process budget is useful for small targets and can stop a full build. Set `--memory`, `--reserve-memory`, `--reserve-disk` (all GiB) and `--jobs` for the machine. These limits are sampled. Check host and container headroom before using them. Cache preparation is separate from the monitored build. Keep only one writer to a shared cache. The optional `--trim-setup` reclaims compiler setup JSON for completed OpenAI modules.
 
-The last command checks the transitive axiom dependencies of the selected results against `propext`, `Classical.choice` and `Quot.sound`. Hypotheses in the theorem statements remain explicit. See the [patch audit](patches/README.md) for the upstream changes.
+The last three commands run fresh Lean processes. They check the axiom list, apply the theorems to expanded statements, and traverse declaration bodies. Omit `--audit-only` for a substantially more expensive [kernel replay](docs/checks.md).
 
-On a compatible non-Linux system, use the same preparation step and run `LEAN_NUM_THREADS=1 lake build +Tate:olean` with appropriate platform resource controls. No build or page publication runs automatically.
+On other platforms with compatible dependencies, prepare the sources and run `LEAN_NUM_THREADS=1 lake build +Tate:olean` with appropriate resource controls.
