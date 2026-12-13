@@ -294,8 +294,9 @@ tag := "lift"
 %%%
 
 First decompose the ambient scheme into open and closed pieces of constant dimension.
-On each piece, resolution replaces a compactification by a smooth projective one with normal crossings boundary, unchanged over the open subscheme.
-The proper modification preserves the image of restriction to that open subscheme.
+Choose a smooth projective compactification of each piece.
+Resolve the boundary of the open subscheme in this compactification, leaving the open subscheme unchanged.
+The resulting proper modification between smooth projective schemes preserves the image of restriction to the open subscheme.
 In the direction we need, `Dimension` uses `range_pullH_an_le_of_modification` to bring the lift back to the original compactification.
 To return to $`\mathbf Q_\ell`, project to the cokernel of restriction and use injectivity under extension of scalars.
 
