@@ -1,0 +1,212 @@
+module
+
+public import Mathlib.Algebra.Exact.Basic
+public import OAI.NumberTheory.Transcendence.Groups.Group.Basic
+public import OAI.NumberTheory.Transcendence.Groups.RSys.SubGroup
+public import OAI.NumberTheory.Transcendence.Groups.VecSpan
+import OAI.NumberTheory.Transcendence.Groups.Representation.Basic
+
+/-!
+# Excluding trivial subquotients
+
+The operators below can already include a Tate twist. Requiring vanishing
+of fixed vectors in **every** stable quotient gives an induction principle
+for exact sequences. The indexing type can be a subgroup, or any family
+of tests. No multiplication law is required of the family.
+-/
+
+public section
+
+namespace Tate
+
+variable {k ι V W Z : Type*} [Field k] [AddCommGroup V] [Module k V]
+  [AddCommGroup W] [Module k W] [AddCommGroup Z] [Module k Z]
+
+/-- Every quotient by a stable subspace has zero common fixed space. -/
+def NoInvariants (ρ : ι → Module.End k V) : Prop :=
+  ∀ (T : Submodule k V), (∀ i, ∀ ⦃x⦄, x ∈ T → ρ i x ∈ T) →
+    ∀ x, (∀ i, ρ i x - x ∈ T) → x ∈ T
+
+namespace NoInvariants
+
+variable {ρ : ι → Module.End k V} {τ : ι → Module.End k W} {υ : ι → Module.End k Z}
+
+theorem of_subsingleton [Subsingleton V] (ρ : ι → Module.End k V) :
+    NoInvariants ρ := by
+  intro T _ x _
+  rw [Subsingleton.elim x 0]
+  exact T.zero_mem
+
+/-- Testing on a smaller family suffices. -/
+theorem of_reindex {ι' : Type*} (f : ι' → ι) (h : NoInvariants (fun i => ρ (f i))) :
+    NoInvariants ρ :=
+  fun T hT x hx => h T (fun i => hT (f i)) x (fun i => hx (f i))
+
+theorem eq_zero (h : NoInvariants ρ) (x : V) (hx : ∀ i, ρ i x = x) : x = 0 := by
+  apply (Submodule.mem_bot k).mp
+  refine h ⊥ ?_ x ?_
+  · intro i y hy
+    rw [Submodule.mem_bot] at hy ⊢
+    rw [hy, map_zero]
+  · intro i
+    rw [hx, sub_self]
+    exact Submodule.zero_mem _
+
+/-- Any equivariant map to a space with trivial action vanishes. -/
+theorem map_eq_zero (h : NoInvariants ρ) (f : V →ₗ[k] W)
+    (hf : ∀ i x, f (ρ i x) = f x) : f = 0 := by
+  ext x
+  change x ∈ LinearMap.ker f
+  refine h _ ?_ x ?_
+  · intro i y hy
+    rw [LinearMap.mem_ker, hf]
+    exact hy
+  · intro i
+    rw [LinearMap.mem_ker, map_sub, hf, sub_self]
+
+theorem functional_eq_zero (h : NoInvariants ρ) (f : V →ₗ[k] k)
+    (hf : ∀ i x, f (ρ i x) = f x) : f = 0 :=
+  h.map_eq_zero f hf
+
+private theorem map_mem (h : NoInvariants τ) (f : V →ₗ[k] W)
+    (hf : ∀ i x, f (ρ i x) = τ i (f x))
+    (T : Submodule k V) (hT : ∀ i, ∀ ⦃x⦄, x ∈ T → ρ i x ∈ T)
+    (x : V) (hx : ∀ i, ρ i x - x ∈ T) : f x ∈ T.map f := by
+  refine h _ ?_ (f x) ?_
+  · rintro i _ ⟨y, hy, rfl⟩
+    exact ⟨_, hT i hy, hf i y⟩
+  · intro i
+    exact ⟨_, hx i, by rw [map_sub, hf]⟩
+
+theorem of_injective (f : V →ₗ[k] W) (hi : Function.Injective f)
+    (hf : ∀ i x, f (ρ i x) = τ i (f x)) (h : NoInvariants τ) : NoInvariants ρ := by
+  intro T hT x hx
+  obtain ⟨y, hy, he⟩ := h.map_mem f hf T hT x hx
+  exact hi he ▸ hy
+
+theorem of_surjective (f : V →ₗ[k] W) (hs : Function.Surjective f)
+    (hf : ∀ i x, f (ρ i x) = τ i (f x)) (h : NoInvariants ρ) : NoInvariants τ := by
+  intro T hT y hy
+  obtain ⟨x, rfl⟩ := hs y
+  refine h (T.comap f) ?_ x ?_
+  · intro i z hz
+    rw [Submodule.mem_comap, hf]
+    exact hT i hz
+  · intro i
+    rw [Submodule.mem_comap, map_sub, hf]
+    exact hy i
+
+theorem of_equiv (e : V ≃ₗ[k] W) (he : ∀ i x, e (ρ i x) = τ i (e x))
+    (h : NoInvariants ρ) : NoInvariants τ :=
+  of_surjective e.toLinearMap e.surjective he h
+
+theorem equiv_iff (e : V ≃ₗ[k] W) (he : ∀ i x, e (ρ i x) = τ i (e x)) :
+    NoInvariants ρ ↔ NoInvariants τ :=
+  ⟨of_equiv e he, of_injective e.toLinearMap e.injective he⟩
+
+/-- Exactness is needed only at the middle term. Given a class fixed
+modulo T, its image in Z comes from T. Subtract that representative and
+lift to V, where the same test applies modulo the inverse image of T. -/
+theorem of_exact (f : V →ₗ[k] W) (g : W →ₗ[k] Z) (hfg : Function.Exact f g)
+    (hf : ∀ i x, f (ρ i x) = τ i (f x)) (hg : ∀ i x, g (τ i x) = υ i (g x))
+    (hV : NoInvariants ρ) (hZ : NoInvariants υ) : NoInvariants τ := by
+  intro T hT x hx
+  obtain ⟨t, ht, he⟩ := hZ.map_mem g hg T hT x hx
+  obtain ⟨y, hy⟩ := (hfg (x - t)).mp (by rw [map_sub, he, sub_self])
+  have hm : y ∈ T.comap f := by
+    refine hV _ ?_ y ?_
+    · intro i z hz
+      rw [Submodule.mem_comap, hf]
+      exact hT i hz
+    · intro i
+      rw [Submodule.mem_comap, map_sub, hf, hy, map_sub, sub_sub_sub_comm]
+      exact T.sub_mem (hx i) (T.sub_mem (hT i ht) ht)
+  rw [Submodule.mem_comap, hy] at hm
+  simpa only [sub_add_cancel] using T.add_mem hm ht
+
+theorem of_scalar (i : ι) {c : k} (hc : c ≠ 1) (hi : ∀ x, ρ i x = c • x) :
+    NoInvariants ρ := by
+  intro T _ x hx
+  apply (T.smul_mem_iff (sub_ne_zero.mpr hc)).mp
+  rw [sub_smul, one_smul, ← hi]
+  exact hx i
+
+open Matrix OAI.NumberTheory.Transcendence.Groups
+
+variable {n : Type} [Fintype n] [DecidableEq n]
+
+/-- Stability of an affine coset is a Zariski closed subgroup condition.
+Thus we can test for fixed vectors modulo a stable subspace on the entire
+algebraic subgroup generated by the given operators. -/
+theorem of_zSubgroupClosure (π : ι → GL n ℂ)
+    (h : NoInvariants (fun g : zSubgroupClosure (Set.range π) => g.val.val.mulVecLin)) :
+    NoInvariants (fun i => (π i).val.mulVecLin) := by
+  intro T hT x hx
+  let H : Subgroup (GL n ℂ) := {
+    carrier := {g | g ∈ glSubStabilizer T ∧ g.val *ᵥ x - x ∈ T}
+    one_mem' := ⟨(glSubStabilizer T).one_mem, by simp⟩
+    mul_mem' := by
+      intro a b ha hb
+      refine ⟨(glSubStabilizer T).mul_mem ha.1 hb.1, ?_⟩
+      have hd := (mem_glSubStabilizer.mp ha.1) hb.2
+      rw [mulVec_sub] at hd
+      rw [Units.val_mul, ← mulVec_mulVec]
+      simpa only [sub_add_sub_cancel] using T.add_mem hd ha.2
+    inv_mem' := by
+      intro a ha
+      have hi := (glSubStabilizer T).inv_mem ha.1
+      refine ⟨hi, ?_⟩
+      have hd := (mem_glSubStabilizer.mp hi) ha.2
+      rw [mulVec_sub, gl_inv_mulVec_cancel] at hd
+      simpa only [neg_sub] using T.neg_mem hd }
+  have hz : ZClosed {g : GL n ℂ | g.val *ᵥ x - x ∈ T} :=
+    ((regular_units_val.matrix_mulVec regular_const).sub regular_const).vPi.zClosed_mem T
+  have hH : ZClosed (H : Set (GL n ℂ)) := (zClosed_glSubStabilizer T).inter hz
+  have hs : zSubgroupClosure (Set.range π) ≤ H := by
+    apply zSubgroupClosure_minimal _ hH
+    rintro _ ⟨i, rfl⟩
+    exact ⟨mem_glSubStabilizer.mpr (hT i), hx i⟩
+  exact h T (fun g => mem_glSubStabilizer.mp (hs g.prop).1) x (fun g => (hs g.prop).2)
+
+/-- It suffices to exclude invariants after extending the coefficient field. -/
+theorem of_matrix_map (s : k →+* ℂ) (b : Module.Basis n k V) (π : ι → GL n ℂ)
+    (hπ : ∀ i, (π i).val = (LinearMap.toMatrix b b (ρ i)).map s)
+    (h : NoInvariants (fun i => (π i).val.mulVecLin)) : NoInvariants ρ := by
+  intro T hT x hx
+  let S := T.map b.equivFun.toLinearMap
+  have hcoord (i : ι) (y : V) :
+      LinearMap.toMatrix b b (ρ i) *ᵥ b.equivFun y = b.equivFun (ρ i y) :=
+    LinearMap.toMatrix_mulVec_repr b b _ _
+  have hS : b.equivFun x ∈ S := by
+    rw [← vecMap_mem_vecSpan_iff s]
+    refine h _ ?_ _ ?_
+    · intro i
+      change MatStable (π i).val (vecSpan s S)
+      rw [hπ, matStable_vecSpan_iff]
+      rintro _ ⟨y, hy, rfl⟩
+      exact ⟨_, hT i hy, (hcoord i y).symm⟩
+    · intro i
+      rw [mulVecLin_apply, hπ, ← vecMap_mulVec, hcoord,
+        ← map_sub, vecMap_mem_vecSpan_iff]
+      exact ⟨_, hx i, b.equivFun.map_sub _ _⟩
+  obtain ⟨y, hy, he⟩ := hS
+  exact b.equivFun.injective he ▸ hy
+
+/-- A nonidentity scalar in the algebraic subgroup generated after scalar
+extension rules out trivial subquotients over the original field. -/
+theorem of_scalar_mem_zSubgroupClosure_map (s : k →+* ℂ) (b : Module.Basis n k V)
+    (π : ι → GL n ℂ) (hπ : ∀ i, (π i).val = (LinearMap.toMatrix b b (ρ i)).map s)
+    {g : GL n ℂ} (hg : g ∈ zSubgroupClosure (Set.range π)) {c : ℂ} (hc : c ≠ 1)
+    (hgc : ∀ x, g.val *ᵥ x = c • x) : NoInvariants ρ :=
+  of_matrix_map s b π hπ (of_zSubgroupClosure π (of_scalar ⟨g, hg⟩ hc hgc))
+
+/-- The same scalar test directly in a complex basis. -/
+theorem of_scalar_mem_zSubgroupClosure [Module ℂ V] {ρ : ι → Module.End ℂ V}
+    (b : Module.Basis n ℂ V) (π : ι → GL n ℂ)
+    (hπ : ∀ i, (π i).val = LinearMap.toMatrix b b (ρ i))
+    {g : GL n ℂ} (hg : g ∈ zSubgroupClosure (Set.range π)) {c : ℂ} (hc : c ≠ 1)
+    (hgc : ∀ x, g.val *ᵥ x = c • x) : NoInvariants ρ :=
+  of_scalar_mem_zSubgroupClosure_map (RingHom.id ℂ) b π (fun i => hπ i) hg hc hgc
+
+end NoInvariants
+end Tate
