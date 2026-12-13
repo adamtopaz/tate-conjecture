@@ -1,0 +1,66 @@
+"""Small offline regression tests, independent of any Lean build or network."""
+
+from pathlib import Path
+from subprocess import run
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import build
+import prepare
+
+
+class ProjectChecks(unittest.TestCase):
+    def test_imports(self):
+        text = ('module\n/- /- inner -/\nimport Bad.A\n-/\n'
+                'public import OAI.A -- import Bad.B\n'
+                'import all OAI.B\npublic meta import Lean Mathlib.C\n'
+                'def msg := "import Bad.C"\n')
+        self.assertEqual(list(prepare.imports(text)), ["OAI.A", "OAI.B", "Lean", "Mathlib.C"])
+
+    def test_checkout_and_tampering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "origin"
+            source = Path("lean/OAI/NumberTheory/Transcendence/A.lean")
+            (repo / source).parent.mkdir(parents=True)
+            (repo / source).write_text("import Mathlib.Data.Real.Basic\n")
+            (root / "Tate.lean").write_text("public import OAI.NumberTheory.Transcendence.A\n")
+            for d in (root, repo / "lean"):
+                (d / "lean-toolchain").write_text("example")
+                (d / "lake-manifest.json").write_text('{"packages": []}')
+            run(["git", "init", "-q"], cwd=repo, check=True)
+            prepare.git(repo, "config", "uploadpack.allowFilter", "true")
+            prepare.git(repo, "add", "lean")
+            prepare.git(repo, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                        "commit", "-qm", "test fixture")
+            rev = prepare.git(repo, "rev-parse", "HEAD").decode().strip()
+            with patch.multiple(prepare, LINK=root / "OAI", LOCAL=root / ".deps" / "math",
+                                ROOT=root, URL=repo.as_uri(), REV=rev):
+                local = prepare.checkout()
+                self.assertEqual(prepare.dependencies(local, ["Tate"]), ["Mathlib.Data.Real.Basic"])
+                (local / source).write_text("import Other\n")
+                with self.assertRaisesRegex(SystemExit, "Modified or unpinned"):
+                    prepare.dependencies(local, ["Tate"])
+
+    def test_resource_checks(self):
+        limits = SimpleNamespace(reserve_memory=4, reserve_disk=3, memory=8)
+        for mem, disk, used in [(1, 10, 1), (10, 1, 1), (10, 10, 9)]:
+            with patch.object(build, "available", return_value=(mem * build.GIB, disk * build.GIB)):
+                with self.assertRaisesRegex(SystemExit, "Resource limit"):
+                    build.check_limits(limits, used * build.GIB)
+
+    def test_setup_cleanup(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(build, "BUILD", Path(tmp)):
+            ir = Path(tmp) / "ir/OAI"
+            out = Path(tmp) / "lib/lean/OAI"
+            ir.mkdir(parents=True)
+            out.mkdir(parents=True)
+            for name in ["Done", "Running"]:
+                (ir / f"{name}.setup.json").touch()
+            (out / "Done.trace").touch()
+            build.trim_setup()
+            self.assertFalse((ir / "Done.setup.json").exists())
+            self.assertTrue((ir / "Running.setup.json").exists())
+            self.assertTrue((out / "Done.trace").exists())
