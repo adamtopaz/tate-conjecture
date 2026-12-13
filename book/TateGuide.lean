@@ -109,7 +109,7 @@ In Lean this is the role of `Tate.generated_twist`.
 tag := "inclusion"
 %%%
 
-Choose a field embedding of $`\mathbf Q_\ell` into $`\mathbf C` for the matrix calculation.
+For the matrix calculation, use the field embedding `stdEmb ℓ` of $`\mathbf Q_\ell` into $`\mathbf C` fixed by the specialization theorem.
 No continuity of that embedding is used.
 Let $`A` be the Zariski closure of the twisted monodromy in these coordinates, and let $`A^\circ` be its identity component.
 A finite orbit is Zariski closed.
@@ -217,7 +217,8 @@ $$`c_1(N_L)=\sum_{\gamma\in P}\gamma\,c_1(M).`
 
 Now average the expression for $`v` over $`P`.
 The left side stays $`v`.
-On the right side every term becomes a rational multiple of a class pulled back from $`X`.
+A term $`a_i c_1(M_i)` on the right becomes $`(a_i/|P|) c_1((N_i)_L)`, with $`a_i\in\mathbf Q_\ell` and $`N_i` defined over $`X`.
+Thus the average belongs to the ground-field span.
 The reverse inclusion follows from functoriality.
 
 This operation uses $`1/|P|`.
@@ -292,7 +293,10 @@ The modules `Cube`, `Peel` and `PureWeight` carry out the calculation.
 tag := "lift"
 %%%
 
-Resolution and decomposition into open and closed pieces of constant dimension reduce the general image theorem to the preceding calculation.
+First decompose the ambient scheme into open and closed pieces of constant dimension.
+On each piece, resolution replaces a compactification by a smooth projective one with normal crossings boundary, unchanged over the open subscheme.
+The proper modification preserves the image of restriction to that open subscheme.
+In the direction we need, `Dimension` uses `range_pullH_an_le_of_modification` to bring the lift back to the original compactification.
 To return to $`\mathbf Q_\ell`, project to the cokernel of restriction and use injectivity under extension of scalars.
 
 For a smooth projective compactification, the specialization theorem also supplies semisimplicity of twisted degree-two cohomology over $`\mathbf Q_\ell`.
@@ -368,7 +372,7 @@ Despite the letter Q in this name, the quotient is an integral group.
 For smooth projective schemes this kernel is the subgroup of algebraically trivial bundles, giving $`\operatorname{NS}(Y)`.
 
 Both coefficient rings $`R` are flat over $`\mathbf Z`, so the induced injection of the quotient into $`B` remains injective after tensoring with $`R`.
-The image calculation identifies the target with the finite-orbit submodule.
+Under Artin comparison the image of this injection is exactly the finite-orbit submodule of $`H_R`.
 The isomorphism is uniquely determined by $`1\otimes[M]\mapsto c_1(M)` because every class in the quotient has a line bundle representative.
 
 For projective $`X`, pullback acts on $`\operatorname{NS}(Y)` and the cycle isomorphism is equivariant.

@@ -35,6 +35,7 @@ def check_quotes():
         require(any("\n" + quote + " :=" in src for src in sources),
                 f"Check the declaration beginning {quote.splitlines()[0]}")
     print(f"Checked {len(quotes)} excerpts against the Lean declarations")
+    return quotes
 
 
 class Page(HTMLParser):
@@ -43,8 +44,21 @@ class Page(HTMLParser):
         self.base = ORIGIN + PREFIX + path.as_posix()
         self.refs = []
         self.ids = set()
+        self.excerpts = []
+        self.pre = None
+
+    def handle_data(self, data):
+        if self.pre is not None:
+            self.pre.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "pre":
+            self.excerpts.append("".join(self.pre).strip())
+            self.pre = None
 
     def handle_starttag(self, tag, attrs):
+        if tag == "pre":
+            self.pre = []
         attr = dict(attrs)
         if "id" in attr:
             self.ids.add(attr["id"])
@@ -56,7 +70,7 @@ class Page(HTMLParser):
                 self.refs.append((tag, attr[key]))
 
 
-def validate(site):
+def validate(site, quotes):
     """Resolve local HTML references as a browser under a project subpath."""
     pages = {}
     for p in site.rglob("*.html"):
@@ -65,6 +79,9 @@ def validate(site):
         page.feed(p.read_text())
         page.close()
     require(len(pages) == 10, f"Expected ten pages, found {len(pages)}")
+    excerpts = [q for page in pages.values() for q in page.excerpts
+                if q.startswith(("public theorem ", "def "))]
+    require(sorted(excerpts) == sorted(quotes), "Rendered declarations differ from the guide")
     links = 0
     for rel, page in pages.items():
         for tag, ref in page.refs:
@@ -102,7 +119,23 @@ def headings(rendered):
     return chapters
 
 
-def stage(rendered, dest):
+def secure_lookup(text):
+    """Treat names in lookup URLs as text and display only indexed domains."""
+    title = "titleElem.innerHTML = "
+    query = "let domains = params.getAll(\"domain\");"
+    xref = "let xref = /** @type {{xref: XRef}} */ (/** @type {unknown} */ (window)).xref;"
+    require(text.count(title) == 3 and text.count(query) == 1 and text.count(xref) == 1,
+            "Review changed lookup template")
+    # Preserve an explicit restriction to unknown domains in the search itself.
+    # Before rendering a failed lookup, filter the keys against the static index.
+    display = "if (domains.length < 1) {"
+    require(text.count(display) == 1, "Review lookup domain display")
+    text = text.replace(title, "titleElem.textContent = ")
+    return text.replace(display, "domains = domains.filter(d => Object.hasOwn(xref, d));\n"
+                        "            " + display)
+
+
+def stage(rendered, dest, quotes):
     """Only copy Verso's HTML output, with relative paths and local assets."""
     require(rendered.is_dir(), f"No rendered site at {rendered}")
     require(not dest.exists(), f"Choose a new destination instead of {dest}")
@@ -134,6 +167,8 @@ def stage(rendered, dest):
             if src.suffix == ".html":
                 require(text.count(MARKED) == 1, "Review changed Verso template")
                 text = text.replace(MARKED, "")
+                if rel == Path("find/index.html"):
+                    text = secure_lookup(text)
                 if rel in chapters:
                     require(text.count("<main>") == 1, f"Check layout of {rel}")
                     text = text.replace("<main>", f'<main id="{chapters[rel]}">')
@@ -147,7 +182,7 @@ def stage(rendered, dest):
             dst.write_text(text)
         shutil.copyfile(HERE / ".lake/packages/verso/LICENSE", site / "Verso-LICENSE.txt")
         (site / ".nojekyll").touch()
-        validate(site)
+        validate(site, quotes)
         site.rename(dest)
     print(f"Prepared {dest}")
 
@@ -155,19 +190,14 @@ def stage(rendered, dest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    parser.add_argument("--rendered", type=Path,
-                        help="Use an existing clean html-multi directory instead of running Lean")
     args = parser.parse_args()
-    check_quotes()
+    quotes = check_quotes()
     dest = args.destination.resolve()
-    if args.rendered:
-        stage(args.rendered.resolve(), dest)
-        return
     subprocess.run(["lake", "build", "+TateGuide:olean"], cwd=HERE, check=True)
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["lake", "env", "lean", "--run", "Main.lean", "--output", tmp],
                        cwd=HERE, check=True)
-        stage(Path(tmp) / "html-multi", dest)
+        stage(Path(tmp) / "html-multi", dest, quotes)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Verso guide
 
-[TateGuide.lean](TateGuide.lean) contains the exposition. The chapter on verification links to the pinned public upstream definitions and includes four theorem signatures from [Divisors](../Tate/Divisors.lean) and [Fixed](../Tate/Fixed.lean). The [verification record](../docs/checks.md) documents the proof checks.
+[TateGuide.lean](TateGuide.lean) contains the exposition. The chapters on statements and verification include four declaration signatures from [Divisors](../Tate/Divisors.lean) and [Fixed](../Tate/Fixed.lean). The verification chapter also links to the pinned public definitions. The [verification record](../docs/checks.md) documents the proof checks.
 
 This is a separate Lake package with a pinned Verso dependency. It uses the parent Lean toolchain and does not depend on the proof build. From this directory, with Python 3.10+, Git, elan and a C toolchain available, run
 
@@ -8,7 +8,7 @@ This is a separate Lake package with a pinned Verso dependency. It uses the pare
 LEAN_NUM_THREADS=4 python3 release.py _out/site
 ```
 
-Use a fresh output path each time. The script checks the Lean excerpts against the declarations, renders into a temporary directory, and stages the HTML, fonts, CSS, JavaScript, search data and license notices. It removes an unused remote Markdown parser from the default Verso template, adds the chapter identifiers from the cross-reference file and checks the internal links and static asset paths. If a clean render already exists, pass `--rendered /path/to/html-multi` with the pinned Verso checkout available for its license.
+Use a fresh output path each time. The script checks the Lean excerpts against the declarations, renders into a temporary directory, and stages the HTML, fonts, CSS, JavaScript, search data and license notices. It removes an unused remote Markdown parser, renders lookup titles as plain text and limits displayed domains to the cross-reference index. It adds the chapter identifiers, then checks the rendered declarations, internal links and static asset paths.
 
 To preview the prepared site under a project path, use the following from the package directory. The second command serves only the staged contents.
 
