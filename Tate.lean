@@ -1,13 +1,18 @@
 module
 
+public import Tate.Annihilator
 public import Tate.Averaging
+public import Tate.Boundary
 public import Tate.CellTate
 public import Tate.Chern
+public import Tate.Cube
 public import Tate.Descent
+public import Tate.Dimension
 public import Tate.Fiber
 public import Tate.FieldAction
 public import Tate.FieldChern
 public import Tate.FieldDescent
+public import Tate.FieldGauge
 public import Tate.FieldHodge
 public import Tate.FieldNorm
 public import Tate.FieldOrbits
@@ -15,6 +20,7 @@ public import Tate.FieldPull
 public import Tate.FieldSemisimple
 public import Tate.FieldTate
 public import Tate.GaloisSpan
+public import Tate.GaugeOrbit
 public import Tate.Generated
 public import Tate.HodgeBase
 public import Tate.HodgeSpan
@@ -22,10 +28,15 @@ public import Tate.InvariantSpan
 public import Tate.Lefschetz
 public import Tate.LensSpan
 public import Tate.LiftOrbit
+public import Tate.NoInvariants
 public import Tate.Norm
 public import Tate.NumberField
+public import Tate.OpenTate
 public import Tate.Orbits
+public import Tate.Peel
+public import Tate.PureWeight
 public import Tate.Twist
+public import Tate.Weights
 
 /-! # The Tate conjecture for divisors
 
