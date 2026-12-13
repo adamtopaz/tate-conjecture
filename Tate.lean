@@ -21,6 +21,8 @@ public import Tate.FieldOrbits
 public import Tate.FieldPull
 public import Tate.FieldSemisimple
 public import Tate.FieldTate
+public import Tate.FiniteFix
+public import Tate.Fixed
 public import Tate.GaloisSpan
 public import Tate.GaugeOrbit
 public import Tate.Generated
