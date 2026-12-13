@@ -28,9 +28,11 @@ open CategoryTheory.Limits Spread in
 /-- A projective-space-valued morphism of the geometric fiber descends to
 a finite extension. Its conjugate depends only on the restriction of the
 Galois automorphism to that extension. -/
-theorem finite_projective_orbit [Algebra.IsAlgebraic k L] {ι : Type} [Finite ι]
+theorem exists_projective_factor [Algebra.IsAlgebraic k L] {ι : Type} [Finite ι]
     (f : (bar X L).X ⟶ PSpace ι) :
-    (Set.range fun g : Gal(L/k) => act X L g ≫ f).Finite := by
+    ∃ E : IntermediateField k L, FiniteDimensional k E ∧
+      ∀ g g' : Gal(L/k), g.toAlgHom.comp E.val = g'.toAlgHom.comp E.val →
+        act X L g ≫ f = act X L g' ≫ f := by
   classical
   let I := WithTop (Finset L)
   let S := (RingTower.alg k L).spec
@@ -72,9 +74,26 @@ theorem finite_projective_orbit [Algebra.IsAlgebraic k L] {ι : Type} [Finite ι
       · rw [Category.assoc, Category.assoc, hfst, act_cart, act_cart]
       · rw [proj, proj, e]
     rw [← hv, ← Category.assoc, eq, Category.assoc]
-  refine (Set.finite_range fun z => act X L (Function.invFun emb z) ≫ f).subset
+  exact ⟨E, inferInstance, fac⟩
+
+/-- A function of Galois automorphisms depending only on their restriction
+to a finite subextension takes finitely many values. -/
+theorem finite_range_of_restriction {A : Type*} (F : Gal(L/k) → A)
+    (E : IntermediateField k L) [FiniteDimensional k E]
+    (fac : ∀ g g' : Gal(L/k), g.toAlgHom.comp E.val = g'.toAlgHom.comp E.val →
+      F g = F g') : (Set.range F).Finite := by
+  classical
+  let emb (g : Gal(L/k)) : E →ₐ[k] L := g.toAlgHom.comp E.val
+  refine (Set.finite_range fun z => F (Function.invFun emb z)).subset
     (Set.range_subset_iff.mpr fun g => ⟨emb g, ?_⟩)
-  exact fac _ _ (Function.invFun_eq ⟨g, rfl⟩)
+  exact fac _ _ (Function.invFun_eq (f := emb) ⟨g, rfl⟩)
+
+/-- A geometric projective-space-valued morphism has finitely many conjugates. -/
+theorem finite_projective_orbit [Algebra.IsAlgebraic k L] {ι : Type} [Finite ι]
+    (f : (bar X L).X ⟶ PSpace ι) :
+    (Set.range fun g : Gal(L/k) => act X L g ≫ f).Finite := by
+  obtain ⟨E, _, fac⟩ := exists_projective_factor X L f
+  exact finite_range_of_restriction L _ E fac
 
 /-- A finite orbit factors through a finite quotient. A set-theoretic
 section of the quotient suffices for both translation identities. -/
