@@ -1,0 +1,23 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Absolute/PPBatch.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Absolute/PPBatch.lean
+@@ -101,7 +101,19 @@
+ variable (p)
+
++-- Compare the functors before applying the base-changed shift to a class.
++private lemma batch_shift_eq {L : ℕ} {X : Cell (Sch p)} {s j i : ℤ}
++    (h : s+j=i) (x : periodsZ p L (X.shift s) i) :
++    (periodsZOps p).shift h x =
++      ((X.shiftETZX (left (arith p)) p h).toLinearMap.baseChange (PC p L)).toAddMonoidHom x := by
++  let m (F : Sch p ⥤ Scheme.{0}) :=
++    ((X.shiftETZX F p h).toLinearMap.baseChange (PC p L)).toAddMonoidHom
++  have he (F G) (e : F = G) : HEq (m F) (m G) := by subst G; exact HEq.rfl
++  exact DFunLike.congr_fun (eq_of_heq (he (SFT.forget _) (left (arith p)) rfl)) x
++
+ lemma batch_morph (n : ℕ) :
+     Morph (periodsZOps p) (vAct p n).ops (batch p n) where
+-  shift h x := (PM.shift_period p (fine _) n (baseO p) h x).symm
++  shift {L X s j i} h x := by
++    refine (congrArg (batch p n L X j) (batch_shift_eq p h x)).trans ?_
++    exact (PM.shift_period p (fine L) n (baseO p) (W := X) h x).symm
+   cross h x y := PM.period_tensorPair p (fine _) n (baseO p) h x y
+   res {L K X Y i} h g f x := by

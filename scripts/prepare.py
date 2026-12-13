@@ -22,7 +22,7 @@ TOKEN = re.compile(r'/-|--[^\n]*|"(?:\\.|[^"\\])*"')
 BLOCK = re.compile(r"/-|-/")
 
 
-def imports(source):
+def import_rows(source):
     """Read the import syntax of this pinned tree, ignoring comments and strings."""
     parts, pos = [], 0
     while match := TOKEN.search(source, pos):
@@ -39,8 +39,17 @@ def imports(source):
         parts.append(" " + "\n" * source.count("\n", match.start(), end))
         pos = end
     parts.append(source[pos:])
-    for row in IMPORT.findall("".join(parts)):
-        yield from row.split()
+    return IMPORT.finditer("".join(parts))
+
+
+def imports(source):
+    for row in import_rows(source):
+        yield from row.group(1).split()
+
+
+def import_signature(source):
+    """Keep exposure, phase and `all` modifiers when auditing proof changes."""
+    return [row.group(0).split() for row in import_rows(source)]
 
 
 def git(repo, *args):
@@ -48,7 +57,7 @@ def git(repo, *args):
 
 
 def linked_checkout():
-    """Return the root only if Lake reads the exact directory we hash."""
+    """Return the checkout containing the linked sources we verify before staging."""
     if not LINK.is_symlink():
         raise SystemExit("Expected an OAI symlink. Run python3 scripts/prepare.py first")
     target = LINK.resolve(strict=True)
@@ -118,7 +127,7 @@ def patch_source(data, rel, patch):
         subprocess.run(["git", "apply", "--no-index", "--whitespace=error", str(patch)],
                        cwd=tmp, check=True)
         changed = path.read_bytes()
-    if data == changed or list(imports(data.decode())) != list(imports(changed.decode())):
+    if data == changed or import_signature(data.decode()) != import_signature(changed.decode()):
         raise SystemExit(f"Empty patch or changed imports in {patch}")
     return changed
 

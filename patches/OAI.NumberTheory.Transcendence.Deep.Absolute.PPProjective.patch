@@ -1,0 +1,43 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Absolute/PPProjective.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Absolute/PPProjective.lean
+@@ -28,5 +28,5 @@
+     (coeffs (openUnits Z)).hcell Y i ≃+
+       Piece.H Z Y i (N (Qpbar p)) :=
+-  Piece.view Z Y i (coeffs (ofSFT (Sp (Qpbar p))))
++  snDifferentialView Y i Z DiffSpace.deRham (LogFam.spaces (ofSFT (Sp (Qpbar p))))
+
+ /-- The map of cohomology on the diagram to the de Rham group. -/
+@@ -59,10 +59,31 @@
+   Functor.whiskerLeft X (SnPair.logJNat _)
+
++private lemma differential_input_heq {I : Type*} [Category* I] (G : J ⥤ I)
++    (S : DiffSpace.SheafTheory) (F : I ⥤ DiffSpace) (x : ((S.coeffs F).pre G).hcell Y i) :
++    HEq (snDifferentialView Y i G S F x) x := HEq.rfl
++
++private lemma dmap_hcell_heq {S T : LogSch}
++    {A : J ⥤ LogFam S} {B : J ⥤ LogFam T} {u : S ⟶ T} (f : LogFam.DMap A B u)
++    (x : (coeffs B).hcell Y i) (y : (Y.coh (DR B)).H i) (hy : HEq y x) :
++    HEq (f.coeffArrow.hcell Y i x) ((Y.cohNat f.dr).H i y) :=
++  f.of_rg (RingHom.id _) (RingHom.id _)
++    (fun G _ _ _ m => ∀ z : (Y.coh G).H i, HEq z x →
++      HEq (f.coeffArrow.hcell Y i x) ((Y.cohNat m).H i z))
++    (by
++      intro z hz
++      have e := eq_of_heq hz
++      subst z
++      unfold Coeffs.Arrow.hcell
++      exact HEq.rfl) y hy
++
+ set_option maxHeartbeats 1200000 in
+ lemma openView_snJ (x) :
+     openView (X ⋙ openF p) Y i ((DMap.ofHom (snJ X)).coeffArrow.hcell Y i x) =
+       map X Y i (LogOpen (Qpbar p)) (snView X Y i x) :=
+-  view_over X Y i (openF p) (Q := coeffs (ofSFT _))
+-    (DMap.ofHom (SnPair.logJNat _)).coeffArrow x
++by
++  have hv := differential_input_heq Y i (X ⋙ openF p) DiffSpace.deRham
++      (LogFam.spaces (ofSFT _)) ((DMap.ofHom (snJ X)).coeffArrow.hcell Y i x)
++  exact eq_of_heq (hv.trans (dmap_hcell_heq Y i (DMap.ofHom (snJ X)) x (snView X Y i x)
++      (differential_input_heq Y i X DiffSpace.deRham (LogFam.spaces (snF p)) x)))
+
+ attribute [local irreducible] DiffSpace.derived LogFam.space LogFam.Map.space

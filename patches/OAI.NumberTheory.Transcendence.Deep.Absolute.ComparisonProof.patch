@@ -1,0 +1,101 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Absolute/ComparisonProof.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Absolute/ComparisonProof.lean
+@@ -19,46 +19,7 @@
+ open Geo LogFam
+
+-private lemma cut_zero_hyper {J : Type*} [Category* J]
+-    (S : DiffSpace.SheafTheory) (X : J ⥤ DiffSpace) {T : Jᵒᵖ ⥤ Cx} (d : ℤ)
+-    (f : Cx.NatX (S.coeffs X).Rsections T)
+-    (h : f.comp ((S.coeffs X).cut d).ι.rg = 0) :
+-    (Eq.mpr (congrArg (fun R => Cx.NatX R T) (S.hyper_eval X)) f).comp
+-      ((S.cut d).ι.hyper.eval X) = 0 := h
+-
+-private lemma cut_zero_logFamily {J : Type*} [Category* J] {S : LogSch}
+-    (X : J ⥤ LogFam S) {T : Jᵒᵖ ⥤ Cx} (d : ℤ)
+-    (f : Cx.NatX (coeffs X).Rsections T)
+-    (h : f.comp ((coeffs X).cut d).ι.rg = 0) :
+-    (Eq.mpr (congrArg (fun R => Cx.NatX R T) (DR_eq X)) f).comp
+-      (drInc X d) = 0 :=
+-  cut_zero_hyper DiffSpace.deRham (spaces X) d f h
+-
+-private lemma cut_zero_log {K : Type} [CommRing K]
+-    {T : (SNC K)ᵒᵖ ⥤ Cx} (d : ℤ)
+-    (f : Cx.NatX (coeffs (SnPair.log (Sp K))).Rsections T)
+-    (h : f.comp ((coeffs (SnPair.log (Sp K))).cut d).ι.rg = 0) :
+-    (Eq.mpr (congrArg (fun R => Cx.NatX R T)
+-      ((Log_eq K).trans (DR_eq (SnPair.log (Sp K))))) f).comp
+-      (Loginc K d) = 0 :=
+-  cut_zero_logFamily (SnPair.log (Sp K)) d f h
+-
+-private lemma cut_rg_zero {J : Type*} [Category* J] {S : Sites J}
+-    (T : TrayCoeffs S) (L : ℕ) :
+-    ((T.toTrunc L).cdga.cxHom.arrow.rg).comp ((T.cdga.cx.cut L).ι.rg) = 0 := by
+-  rw [Coeffs.Hom.rg_arrow, ← Coeffs.Hom.rg_comp, TrayCoeffs.toTrunc_cut, Coeffs.Hom.rg_zero]
+-
+-private lemma map_cast_apply {J : Type*} [Category* J] {P P' Q : Series.{0} J}
+-    (e : P = P') (f : P'.Map Q) (L : ℕ) :
+-    (Eq.mpr (congrArg (fun F : Series.{0} J => F.Map Q) e) f) L =
+-      Eq.mpr (congrArg (fun R => Cx.NatX R (Q L)) (congrFun e L)) (f L) := by
+-  subst P'
+-  rfl
+-
+ private lemma logTruncate_zero (p : ℕ) [Fact p.Prime] (L : ℕ) :
+     (logTruncate p L).comp (Loginc (Qpbar p) L) = 0 := by
+-  change ((Eq.mpr (congrArg (fun F : Series.{0} (Sn p) => F.Map (ΩSeries p))
+-    (logSeries_eq p)) (snTruncate p)) L).comp (Loginc (Qpbar p) L) = 0
+-  rw [map_cast_apply (logSeries_eq p) (snTruncate p) L]
+-  exact cut_zero_log L (snTruncate p L) (cut_rg_zero (snOmega p) L)
++  exact snTruncate_zero p L
+
+ end
+@@ -80,43 +41,7 @@
+   ((h.across hb hbq).pre ht.morph).across hl hlq
+
+-private lemma dr_heq {J : Type*} [Category* J] {S T : LogSch}
+-    {X : J ⥤ LogFam S} {Y : J ⥤ LogFam T} {u : S ⟶ T} (f : LogFam.DMap X Y u) :
+-    HEq f.dr f.coeffArrow.rg :=
+-  heq_of_eq f.dr_eq
+-
+-private lemma cup_heq {J : Type*} [Category* J] {S : LogSch} (X : J ⥤ LogFam S) :
+-    HEq (LogFam.drCup X) (LogFam.forms X).cup.rg :=
+-  heq_of_eq (DiffSpace.cup_eval (LogFam.spaces X))
+-
+-private lemma preserves_cast {q : ℕ} [Fact q.Prime]
+-    {P P' Q : Series.{0} (Sn q)} {a : Actions snBC P} {a' : Actions snBC P'}
+-    {b : Actions snBC Q} {f : P'.Map Q}
+-    (e : P = P')
+-    (hr : ∀ {L K : ℕ} (h : (K : ℕ∞) ≤ L) (g : GQp q), HEq (a.res h g) (a'.res h g))
+-    (hc : ∀ L, HEq (a.cup L) (a'.cup L))
+-    (h : Preserves a' b f) :
+-    Preserves a b (show P.Map Q from by rw [e]; exact f) := by
+-  subst P'
+-  have ea : a = a' := by
+-    cases a with
+-    | mk res cup =>
+-      cases a' with
+-      | mk res' cup' =>
+-        have er : @res = @res' := by
+-          funext L K k g
+-          exact eq_of_heq (hr k g)
+-        have ec : cup = cup' := funext fun L => eq_of_heq (hc L)
+-        cases er
+-        cases ec
+-        rfl
+-  subst a'
+-  exact h
+-
+ private lemma logTruncate_preserves (q : ℕ) [Fact q.Prime] :
+     Preserves (logAct q) (ωAct q) (logTruncate q) := by
+-  unfold logTruncate
+-  exact preserves_cast (a := logAct q) (a' := (aΩ q).rg) (b := ωAct q)
+-    (f := snTruncate q) (logSeries_eq q)
+-    (fun _ g => dr_heq (snTwist g)) (fun _ => cup_heq (snF q)) (truncC_maps q).preserves
++  exact trunc_preserves q
+
+ lemma witness_good [RightOK] [Tray.Poincare.{0}] [Geo.LogComparison] (p : ℕ) [Fact p.Prime] :
+@@ -161,4 +86,4 @@
+     (G : J ⥤ I) (S : DiffSpace.SheafTheory) (F : I ⥤ DiffSpace)
+     (x : ((S.coeffs F).pre G).hcell Y i) :
+-    HEq (show H G Y i (S.hyper.eval F) from view G Y i (S.coeffs F) x) x :=
++    HEq (snDifferentialView Y i G S F x) x :=
+   HEq.rfl

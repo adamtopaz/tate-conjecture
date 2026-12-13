@@ -1,0 +1,140 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Absolute/PPOmegaAction.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Absolute/PPOmegaAction.lean
+@@ -66,18 +66,62 @@
+ abbrev snBasicMap : (SSeries p).Map (ΩSeries p) := (basicC p).rg
+
+-set_option maxHeartbeats 4000000 in
+-lemma trunc_preserves : Preserves (logAct p) (ωAct p) (snTruncate p) := by
+-  have h₀ := (truncC_maps p).preserves
+-  constructor
+-  · intro L K h g
+-    have e : (logAct p).res h g = (aΩ p).rg.res h g := (snTwist g).dr_eq
+-    exact (congrArg (fun u => ((snTruncate p K).whisker (snBC g).op).comp u) e).trans
+-      (h₀.res h g)
+-  · intro L X
+-    have e : ((logAct p).cup L).app X = ((aΩ p).rg.cup L).app X :=
+-      congrArg (fun q => q.app X) (DiffSpace.cup_eval (spaces (snF p)))
+-    change (((logAct p).cup L).app X).Maps _ _ _ _
+-    rw [e]
+-    exact h₀.cup L X
++-- Identify the two models of log cohomology before applying truncation.
++-- The transport proofs are adapted from Deep.Absolute.ComparisonProof.
++abbrev logDomain {J : Type*} [Category* J] (S : DiffSpace.SheafTheory) (F : J ⥤ DiffSpace) :
++    (fun _ : ℕ => S.hyper.eval F) = (fun _ => (S.coeffs F).Rsections) := rfl
++
++abbrev snDomain : LogSeries p = (Ωc p).rg :=
++  logDomain DiffSpace.deRham (spaces (snF p))
++
++/-- The same truncation with its source explicitly identified. -/
++abbrev snTruncateLog : (LogSeries p).Map (ΩSeries p) := by
++  rw [snDomain p]
++  exact snTruncate p
++
++private lemma dr_heq {J : Type*} [Category* J] {S T : LogSch}
++    {X : J ⥤ LogFam S} {Y : J ⥤ LogFam T} {u : S ⟶ T} (f : LogFam.DMap X Y u) :
++    HEq f.dr f.coeffArrow.rg :=
++  f.of_rg (RingHom.id _) (RingHom.id _)
++    (fun _ _ _ _ g => HEq g f.coeffArrow.rg) (HEq.rfl)
++
++private lemma pairing_heq {J : Type*} [Category* J] {P Q : Jᵒᵖ ⥤ Cx.{0}}
++    (e : P = Q) (p : Cx.PairingF P P P) (q : Cx.PairingF Q Q Q)
++    (h : ∀ i, HEq (p.app i) (q.app i)) : HEq p q := by
++  subst Q
++  exact heq_of_eq (Cx.PairingF.ext (funext fun i => eq_of_heq (h i)))
++
++private lemma cup_heq {J : Type*} [Category* J] {S : LogSch} (X : J ⥤ LogFam S) :
++    HEq (LogFam.drCup X) (LogFam.forms X).cup.rg :=
++  pairing_heq (DR_eq X) _ _ (fun _ => HEq.rfl)
++
++private lemma preserves_cast {q : ℕ} [Fact q.Prime]
++    {P P' Q : Series.{0} (Sn q)} {a : Actions snBC P} {a' : Actions snBC P'}
++    {b : Actions snBC Q} {f : P'.Map Q}
++    (e : P = P')
++    (hr : ∀ {L K : ℕ} (h : (K : ℕ∞) ≤ L) (g : GQp q), HEq (a.res h g) (a'.res h g))
++    (hc : ∀ L, HEq (a.cup L) (a'.cup L))
++    (h : Preserves a' b f) :
++    Preserves a b (show P.Map Q from by rw [e]; exact f) := by
++  subst P'
++  have ea : a = a' := by
++    cases a with
++    | mk res cup =>
++      cases a' with
++      | mk res' cup' =>
++        have er : @res = @res' := by
++          funext L K k g
++          exact eq_of_heq (hr k g)
++        have ec : cup = cup' := funext fun L => eq_of_heq (hc L)
++        cases er
++        cases ec
++        rfl
++  subst a'
++  exact h
++
++lemma trunc_preserves : Preserves (logAct p) (ωAct p) (snTruncateLog p) := by
++  unfold snTruncateLog
++  exact preserves_cast (a := logAct p) (a' := (aΩ p).rg) (b := ωAct p)
++    (f := snTruncate p) (snDomain p)
++    (fun _ g => dr_heq (snTwist g)) (fun _ => cup_heq (snF p)) (truncC_maps p).preserves
+
+ lemma basic_preserves : Preserves (sAct p) (ωAct p) (snBasicMap p) :=
+@@ -89,10 +133,55 @@
+   rw [Coeffs.Hom.rg_arrow, ← Coeffs.Hom.rg_comp, TrayCoeffs.toTrunc_cut, Coeffs.Hom.rg_zero]
+
+-set_option maxHeartbeats 4000000 in
++open Geo
++
++private lemma cut_zero_of_heq {J : Type*} [Category* J]
++    {R R' P P' : Jᵒᵖ ⥤ Cx.{0}} {T : Jᵒᵖ ⥤ Cx}
++    (a : R = R') (b : P = P') (m : Cx.NatX R P) (m' : Cx.NatX R' P')
++    (hm : ∀ i, HEq (m.app i) (m'.app i)) (f : Cx.NatX P' T) (h : f.comp m' = 0) :
++    (Eq.mpr (congrArg (fun Q => Cx.NatX Q T) b) f).comp m = 0 := by
++  subst R' P'
++  have he : m = m' := Cx.NatX.ext fun i => eq_of_heq (hm i)
++  subst m'
++  exact h
++
++private lemma cut_zero_hyper {J : Type*} [Category* J]
++    (S : DiffSpace.SheafTheory) (X : J ⥤ DiffSpace) {T : Jᵒᵖ ⥤ Cx} (d : ℤ)
++    (f : Cx.NatX (S.coeffs X).Rsections T)
++    (h : f.comp ((S.coeffs X).cut d).ι.rg = 0) :
++    (Eq.mpr (congrArg (fun R => Cx.NatX R T) (S.hyper_eval X)) f).comp
++      ((S.cut d).ι.hyper.eval X) = 0 :=
++  cut_zero_of_heq ((S.cut d).sh.hyper_eval X) (S.hyper_eval X)
++    ((S.cut d).ι.hyper.eval X) ((S.coeffs X).cut d).ι.rg (fun _ => HEq.rfl) f h
++
++private lemma cut_zero_logFamily {J : Type*} [Category* J] {S : LogSch}
++    (X : J ⥤ LogFam S) {T : Jᵒᵖ ⥤ Cx} (d : ℤ)
++    (f : Cx.NatX (coeffs X).Rsections T)
++    (h : f.comp ((coeffs X).cut d).ι.rg = 0) :
++    (Eq.mpr (congrArg (fun R => Cx.NatX R T) (DR_eq X)) f).comp
++      (drInc X d) = 0 :=
++  cut_zero_hyper DiffSpace.deRham (spaces X) d f h
++
++private lemma cut_zero_log {K : Type} [CommRing K]
++    {T : (SNC K)ᵒᵖ ⥤ Cx} (d : ℤ)
++    (f : Cx.NatX (coeffs (SnPair.log (Sp K))).Rsections T)
++    (h : f.comp ((coeffs (SnPair.log (Sp K))).cut d).ι.rg = 0) :
++    (Eq.mpr (congrArg (fun R => Cx.NatX R T)
++      ((Log_eq K).trans (DR_eq (SnPair.log (Sp K))))) f).comp
++      (Loginc K d) = 0 :=
++  cut_zero_logFamily (SnPair.log (Sp K)) d f h
++
++private lemma map_cast_apply {J : Type*} [Category* J] {P P' Q : Series.{0} J}
++    (e : P = P') (f : P'.Map Q) (L : ℕ) :
++    (Eq.mpr (congrArg (fun F : Series.{0} J => F.Map Q) e) f) L =
++      Eq.mpr (congrArg (fun R => Cx.NatX R (Q L)) (congrFun e L)) (f L) := by
++  subst P'
++  rfl
++
+ lemma snTruncate_zero (L : ℕ) :
+-    (snTruncate p L).comp (Geo.Loginc (Qpbar p) L) = 0 := by
+-  have e : Geo.Loginc (Qpbar p) L = ((coeffs (snF p)).cut L).ι.rg :=
+-    (DiffSpace.formDegree (L : ℤ)).ι.hyper_eval (spaces (snF p))
+-  exact (congrArg (fun u => (snTruncate p L).comp u) e).trans (rg_toTrunc_cut (snOmega p) L)
++    (snTruncateLog p L).comp (Loginc (Qpbar p) L) = 0 := by
++  change ((Eq.mpr (congrArg (fun F : Series.{0} (Sn p) => F.Map (ΩSeries p))
++    (snDomain p)) (snTruncate p)) L).comp (Loginc (Qpbar p) L) = 0
++  rw [map_cast_apply (snDomain p) (snTruncate p) L]
++  exact cut_zero_log L (snTruncate p L) (rg_toTrunc_cut (snOmega p) L)
+
+ lemma snBasic_qiso [Tray.Poincare.{0}] (L : ℕ) : (snBasicMap p L).Qiso := by

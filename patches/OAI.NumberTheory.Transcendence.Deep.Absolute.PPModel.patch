@@ -1,0 +1,18 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Absolute/PPModel.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Absolute/PPModel.lean
+@@ -35,8 +35,14 @@
+     (X : J ⥤ SNC (Qpbar p)) (Y : Cell J) (i : ℤ)
+
++/-- Express the reindexing equivalence before specializing to the log diagram. -/
++def snDifferentialView {I : Type*} [Category* I] (G : J ⥤ I)
++    (S : DiffSpace.SheafTheory) (F : I ⥤ DiffSpace) :
++    ((S.coeffs F).pre G).hcell Y i ≃+ Piece.H G Y i (S.hyper.eval F) :=
++  Piece.view G Y i (S.coeffs F)
++
+ def snView :
+     (coeffs (X ⋙ snF p)).hcell Y i ≃+
+       Piece.H X Y i (Log (Qpbar p)) :=
+-  Piece.view X Y i (coeffs (snF p))
++  snDifferentialView Y i X DiffSpace.deRham (LogFam.spaces (snF p))
+
+ /-- De Rham class associated to a log de Rham cohomology class on pairs. -/

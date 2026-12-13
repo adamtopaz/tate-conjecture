@@ -20,6 +20,11 @@ class ProjectChecks(unittest.TestCase):
                 'def msg := "import Bad.C"\n')
         self.assertEqual(list(prepare.imports(text)), ["OAI.A", "OAI.B", "Lean", "Mathlib.C"])
 
+    def test_import_modifiers(self):
+        for modifier in ("public import", "import all", "meta import", "public meta import"):
+            self.assertNotEqual(prepare.import_signature(f"{modifier} OAI.A"),
+                                prepare.import_signature("import OAI.A"))
+
     def test_checkout_and_tampering(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
