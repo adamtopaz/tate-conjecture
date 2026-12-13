@@ -9,7 +9,7 @@ $$
 
 for $R=\mathbf Z_\ell$ or $\mathbf Q_\ell$. The integral group is the inverse limit over coefficients modulo $\ell^n$. The embedding chooses compatible roots of unity for the [Kummer classes](../Tate/FieldChern.lean). In these coordinates Galois acts by pullback multiplied by the cyclotomic character.
 
-**For both coefficient rings, $T_R$ equals the $R$-span of the Chern classes of line bundles on $Y$.** This includes all $\ell$-primary torsion in integral cohomology. [Divisors](../Tate/Divisors.lean) supplies the [comparison and geometric inputs](inputs.md), including the theorem identifying the kernel of the integral Betti class. [Fixed](../Tate/Fixed.lean) supplies the Galois-equivariant cycle maps.
+**For both coefficient rings, $T_R$ equals the $R$-span of the Chern classes of line bundles on $Y$.** This includes all $\ell$-primary torsion in integral cohomology. [Divisors](../Tate/Divisors.lean) supplies the [comparison and geometric inputs](inputs.md), including the theorem identifying the kernel of the integral Betti class. For projective $X$, [Fixed](../Tate/Fixed.lean) supplies the Galois-equivariant cycle maps on geometric Néron–Severi groups after extension of scalars.
 
 ## Which divisor group maps to cohomology?
 

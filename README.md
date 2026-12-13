@@ -9,7 +9,7 @@ Let X be a smooth quasi-projective scheme over a finitely generated field k of c
 * For projective X, the cycle map identifies the geometric Néron–Severi group tensored with R with the finite-orbit submodule. Taking Galois invariants on both sides gives the fixed-space formulation. This [integral statement](docs/integral.md) retains ℓ-primary torsion. It makes no claim of integral descent to X.
 * Having finite orbit is equivalent to being fixed over a finite subextension of L/k. The stabilizer is then open in the Krull topology.
 
-The key step is the inclusion of the Mumford–Tate group in connected monodromy at the chosen embedding. It puts any finite-orbit vector in the ℚℓ-span of rational Hodge vectors. Lefschetz (1,1), algebraization and comparison with Kummer classes give line bundles on the geometric fiber. A norm argument descends invariant combinations. The [input guide](docs/inputs.md) tracks the geometric and comparison results. See the [verification record](docs/checks.md) for pins, checks and scope.
+For the rational projective case the key step is the inclusion of the Mumford–Tate group in connected monodromy at the chosen embedding. It puts any finite-orbit vector in the ℚℓ-span of rational Hodge vectors. Lefschetz (1,1), algebraization and comparison with Kummer classes give line bundles on the geometric fiber. For open schemes we first lift finite-orbit vectors to a smooth projective compactification. A norm argument descends invariant rational combinations. The [input guide](docs/inputs.md) tracks the geometric and comparison results. See the [verification record](docs/checks.md) for pins, checks and scope.
 
 ## Contributing
 
