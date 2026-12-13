@@ -9,6 +9,7 @@ import OAI.NumberTheory.Transcendence.Deep.Absolute.PPBatch
 import OAI.NumberTheory.Transcendence.Deep.Absolute.ComparisonProof
 import OAI.NumberTheory.Transcendence.Deep.Absolute.PPProjective
 import OAI.NumberTheory.Transcendence.Deep.Frob.Op
+import OAI.NumberTheory.Transcendence.Geo.Deligne.MixedLog
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
@@ -20,7 +21,8 @@ run_cmd do
       ``Deep.Period.snView, ``Deep.Period.trunc_preserves, ``Deep.Period.snTruncate_zero,
       ``Deep.Period.batch_morph, ``Deep.Period.witness_good, ``Deep.Period.map_of_tray,
       ``Deep.Period.openView,
-      ``Deep.Period.openView_snJ, ``LogFam.hunit, ``LogFam.DMap.hcell_hunit] do
+      ``Deep.Period.openView_snJ, ``LogFam.hunit, ``LogFam.DMap.hcell_hunit,
+      ``Geo.MixedLog.outcome] do
     let axioms ← collectAxioms n
     for a in axioms do
       unless allowed.contains a do
