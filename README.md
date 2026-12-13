@@ -1,6 +1,6 @@
 # The Tate conjecture for divisors
 
-[Read the Verso guide](https://adamtopaz.github.io/tate-conjecture/) · [Inspect the statement](ComparatorChallenges/TateDivisors/Challenge.lean) · [Check the proof](docs/checks.md)
+[Read the Verso guide](https://adamtopaz.github.io/tate-conjecture/) · [Inspect the statement](ComparatorChallenges/TateDivisors/Challenge.lean) · [Audit with Git and Lake](docs/audit.md) · [Verification record](docs/checks.md)
 
 This repository gives a Lean 4.34.1 proof of the Tate conjecture for divisors over **finitely generated fields of characteristic zero at every prime**. **The decisive mathematical input is OpenAI’s Mumford–Tate comparison theorem.** This repository applies it to divisors and proves the resulting cycle-map statements.
 
@@ -58,7 +58,7 @@ Track work in issues. Use topic branches and submit pull requests with a precise
 
 ## Reproduce a check
 
-For an audit using the **original upstream proofs**, follow the [unmodified-source instructions](docs/pristine.md#reproduce-the-source-check). The commands below use the default memory-saving patches.
+For an audit using the **original upstream proofs**, [check out OpenAI directly at `0a7d702`](docs/audit.md#get-the-original-sources) or use the [unmodified-source instructions with a targeted cache](docs/pristine.md#reproduce-the-source-check). Both put the sources under `.deps/lean` for Lake. Use a separate checkout for each method. The commands below use the default memory-saving patches.
 
 Use Python 3.10+ on Unix, Git and [elan](https://github.com/leanprover/elan). The Lean version is fixed in `lean-toolchain`. We use the same mathlib and transitive dependency revisions as the pinned OpenAI tree. The `OAI` link points at an unmodified checkout. Lake builds from verified copies under `.deps/lean`. A small set of [proof patches](patches/README.md) reduces the memory cost of checking upstream definitional equalities. Pass `--pristine` to both Python commands for the original proofs. The optional [lower-memory mode](patches/low-memory/README.md) adds five changes and includes instructions for comparing the exported Lean declarations with a reference build. Only imports reachable from the requested modules are built.
 

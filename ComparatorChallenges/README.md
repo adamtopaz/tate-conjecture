@@ -56,7 +56,7 @@ mkdir "$tools/bin"
 export PATH="$tools/bin:$tools/comparator/.lake/build/bin:$tools/comparator/.lake/packages/lean4export/.lake/build/bin:$PATH"
 ```
 
-Prepare the pinned sources and mathlib cache. For just the statement, specify only the challenge module in the preparation command and stop after building it. To use completely unmodified upstream proofs, add `--pristine` to the preparation command. That option needs substantially more memory. See [build notes](../README.md#reproduce-a-check).
+If you [checked out the original sources directly](../docs/audit.md#get-the-original-sources), skip the next block. Otherwise, prepare the pinned sources and mathlib cache. For just the statement, specify only the challenge module in the preparation command and stop after building it. To use completely unmodified upstream proofs, add `--pristine` to the preparation command. That option needs substantially more memory. See [build notes](../README.md#reproduce-a-check).
 
 ```sh
 python3 scripts/prepare.py --cache \
