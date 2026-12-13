@@ -45,12 +45,12 @@ The [saturation argument](../Tate/ChernSaturation.lean) uses [`PeriodRelations.P
 
 ## Verification standard
 
-Finding a declaration in source establishes where the proof is written. The current [axiom audit](../scripts/Audit.lean) checks the implications with their stated inputs. A conditional theorem can have only standard axioms even when its strongest input is still open.
+[Geometry](../Tate/Geometry.lean) supplies the assembled geometric results, including the Picard kernel theorem. [Specialization](../Tate/Specialization.lean) specializes the upstream assembly steps to the needed inputs. In particular, `Tate.Inputs.theoremG` and `Tate.Inputs.specialization` reproduce the relevant upstream proof terms under local names. This avoids importing unrelated comparisons from the full upstream aggregate.
 
-[Issue 33](https://github.com/adamtopaz/tate-conjecture/issues/33) tracks the remaining work. We must instantiate each argument with a checked proof term, inspect the resulting theorem types, and audit both conclusions after importing the compiled module into a fresh Lean process. Any axiom outside `propext`, `Classical.choice`, and `Quot.sound` fails the check. [Build patches](../patches/README.md) must also be reviewed. A proof assembled directly from the component lemmas may have a smaller import closure than the named upstream wrapper.
+[Divisors](../Tate/Divisors.lean) applies the reductions using these terms and local instances. [Fixed](../Tate/Fixed.lean) adds the equivariant and finite-extension formulations. The [verification record](checks.md) distinguishes checks of the resulting types, their axiom dependencies and the declaration bodies. See also the [reviewed upstream proof changes](../patches/README.md).
 
 ## Mathematical scope
 
-The input field is finitely generated over ℚ. An algebraic closure is given as an algebraic, algebraically closed extension. The embedding of the closure into ℂ provides compatible roots of unity for Kummer coordinates. `FieldBase.exists_embedding` supplies existence from specialization. The action itself is intrinsic and the result quantifies over every such embedding.
+The input field is finitely generated over ℚ. An algebraic closure is given as an algebraic, algebraically closed extension. The embedding of the closure into ℂ provides compatible roots of unity for Kummer coordinates. `FieldBase.exists_complex_embedding` supplies existence. The action itself is intrinsic and the result quantifies over every such embedding.
 
 Every nonzero integer is invertible in ℚℓ. This matters when clearing denominators in Lefschetz (1,1) and when descending a norm of a line bundle. Over ℤℓ the fixed-class theorem uses the invariants of the geometric Néron–Severi module. The conclusion about classes of line bundles defined over the ground field uses ℚℓ. All the Tate conclusions here concern characteristic zero.
