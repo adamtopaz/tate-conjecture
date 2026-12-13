@@ -1,8 +1,6 @@
 module
 
-public import OAI.NumberTheory.Transcendence.MumfordTate.G.Tests
-public import OAI.NumberTheory.Transcendence.Groups.Hodge.System
-public import OAI.NumberTheory.Transcendence.Groups.VecDescent
+public import Tate.InvariantSpan
 
 /-!
 # Finite Galois orbits with arbitrary ℓ-adic coefficients
@@ -30,25 +28,8 @@ theorem Comparison.finite_orbit_iff_hodge_span (h : X.Comparison)
         {w | M.IsHodge (vecMap (algebraMap ℚ ℂ) w)}) := by
   have hρ (σ) : (X.rhoAdic ℓ σ).val.map (stdEmb ℓ) = (X.rho ℓ σ).val :=
     congrArg Units.val (h.etale.map_rhoAdic ℓ σ)
-  have hq (w : n → ℚ) :
-      vecMap (stdEmb ℓ) (vecMap (algebraMap ℚ ℚ_[ℓ]) w) =
-        vecMap (algebraMap ℚ ℂ) w := by
-    rw [vecMap_vecMap, show (stdEmb ℓ).comp (algebraMap ℚ ℚ_[ℓ]) =
-      algebraMap ℚ ℂ from Subsingleton.elim ..]
-  have hs : vecMap (stdEmb ℓ) '' (vecMap (algebraMap ℚ ℚ_[ℓ]) ''
-      {w | M.IsHodge (vecMap (algebraMap ℚ ℂ) w)}) = {w | M.sys.IsInvariant w} := by
-    rw [Set.image_image]
-    ext w
-    simp only [Set.mem_image, Set.mem_ofPred_eq, hq, MHS.sys_isInvariant]
-    constructor
-    · rintro ⟨a, ha, rfl⟩
-      exact ha
-    · intro hw
-      obtain ⟨a, rfl⟩ := isRationalPoint_vec_iff.mp hw.1
-      exact ⟨a, hw, rfl⟩
   rw [← Set.finite_image_iff (vecMap_injective (stdEmb ℓ)).injOn, ← Set.range_comp,
-    ← vecMap_mem_vecSpan_iff (stdEmb ℓ), vecSpan_span, hs, mem_span_isInvariant,
-    MHS.sys_group, ← hm.mt_eq]
+    hm.mem_hodge_span_iff]
   simp only [Function.comp_def, vecMap_mulVec, hρ]
   exact (h.mt_le_stabilizer_iff ℓ (vecMap (stdEmb ℓ) v) (zClosed_stabilizer_vec _)).symm
 
