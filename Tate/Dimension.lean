@@ -55,7 +55,7 @@ variable [HBFinite] [Poincare] [AnRegular] [Resolution]
     {ι : Type*} (g : ι → Gauge s) (w : ι → ℂ)
 
 /-- All classes fixed by the normalized operators lift through the given map. -/
-def LiftsFixed {U X : SchFT k} (j : U ⟶ X) : Prop :=
+@[expose] def LiftsFixed {U X : SchFT k} (j : U ⟶ X) : Prop :=
   ∀ x : (single U).HB (Sp.pt s) ℂ i,
     (∀ σ, (w σ • (g σ).actB (single U) i) x = x) →
     x ∈ LinearMap.range (pullB (Sp.pt s) ℂ i (singleMap j))
