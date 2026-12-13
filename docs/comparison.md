@@ -1,6 +1,6 @@
 # Which Mumford–Tate theorem does the proof use?
 
-The hard input comes from [OpenAI’s Lean library](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean) at `0a7d702`. For the rational projective proof, **the inclusion of Mumford–Tate in connected monodromy on the twisted degree-two system at the chosen embedding suffices**. The [open case](open.md) also uses semisimplicity on smooth projective cohomology and the inclusion for the projective boundary strata.
+The hard input comes from [OpenAI’s Lean library](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean) at `0a7d702`. For the rational projective proof, **the inclusion of Mumford–Tate in connected monodromy on the twisted degree-two system at the chosen embedding suffices**. The [open case](open.md) also uses semisimplicity on smooth projective cohomology and the inclusion for the projective boundary strata.
 
 ## The paper and the Lean library
 
