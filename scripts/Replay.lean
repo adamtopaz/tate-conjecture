@@ -52,11 +52,13 @@ private def closure (env : Environment) (roots : Array Name) :
         throw <| IO.userError s!"Unexpected axiom {n}"
       axioms := axioms.push n
     | .inductInfo i => todo := todo ++ i.all.toArray
+    -- The kernel installs the quotient primitives together, including Quot.lift.
+    | .quotInfo _ => todo := todo.push `Eq
     | _ => pure ()
     found := found.insert n ci
     for dep in ci.getUsedConstantsAsSet do
       unless found.contains dep do todo := todo.push dep
-  IO.println s!"Checked {found.size} declarations reachable from {roots.size} targets"
+  IO.println s!"Inspected {found.size} declarations for {roots.size} targets"
   IO.println s!"Axioms {axioms}"
   return found
 
