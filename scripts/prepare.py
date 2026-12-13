@@ -159,7 +159,8 @@ def dependencies(repo, modules, *, pristine=False):
             continue
         if family in {"Lean", "Init", "Std"}:
             continue
-        if family not in {"Tate", "OAI"} or not all(x.isidentifier() for x in name.split(".")):
+        if (family not in {"Tate", "OAI", "ComparatorChallenges"}
+                or not all(x.isidentifier() for x in name.split("."))):
             raise SystemExit(f"Unexpected module {name!r}")
         rel = name.replace(".", "/") + ".lean"
         if family == "OAI":

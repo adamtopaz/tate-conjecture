@@ -11,6 +11,10 @@ Let X be a smooth quasi-projective scheme over a finitely generated field k of c
 
 For the rational projective case the key step is the inclusion of the Mumford–Tate group in connected monodromy at the chosen embedding. It puts any finite-orbit vector in the ℚℓ-span of rational Hodge vectors. Lefschetz (1,1), algebraization and comparison with Kummer classes give line bundles on the geometric fiber. For open schemes we first lift finite-orbit vectors to a smooth projective compactification. A norm argument descends invariant rational combinations. The [input guide](docs/inputs.md) tracks the geometric and comparison results. See the [verification record](docs/checks.md) for pins, checks and scope.
 
+## Audit the statement
+
+Read the [Comparator challenge](ComparatorChallenges/TateDivisors/Challenge.lean) for a formulation with no complex embedding. It specifies the Galois action and the Kummer classes for every compatible system of primitive roots. The [audit guide](ComparatorChallenges/README.md) explains the imported definitions, the two configurations and the independent solution module.
+
 ## Contributing
 
 Track work in issues. Use topic branches and submit pull requests with a precise statement of what was checked, the commands used and any remaining hypotheses. Ask a second reader to review the exact revision before merging. Keep dependencies pinned and build outputs out of Git. Coordinate shared builds and check resource headroom before compiling dependencies.

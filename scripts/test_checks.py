@@ -1,5 +1,6 @@
 """Small offline regression tests, independent of any Lean build or network."""
 
+import json
 from pathlib import Path
 from subprocess import run
 import signal
@@ -13,6 +14,40 @@ import prepare
 
 
 class ProjectChecks(unittest.TestCase):
+    def test_comparator_configs(self):
+        """Check the audit surface. Comparator checks the elaborated declarations."""
+        folder = prepare.ROOT / "ComparatorChallenges" / "TateDivisors"
+        module = "ComparatorChallenges.TateDivisors"
+        endpoints = ["TateDivisors.projective", "TateDivisors.quasiProjective"]
+        for name, roots in [("main", endpoints), ("projective", endpoints[:1])]:
+            config = json.loads((folder / f"{name}.json").read_text())
+            self.assertEqual(config, {
+                "challenge_module": module + ".Challenge",
+                "solution_module": module + ".Solution",
+                "theorem_names": roots,
+                "definition_names": [],
+                "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+                "enable_nanoda": False,
+            })
+        challenge = (folder / "Challenge.lean").read_text()
+        solution = (folder / "Solution.lean").read_text()
+        imports = list(prepare.imports(challenge))
+        self.assertTrue(imports)
+        for dep in imports:
+            self.assertTrue(dep.startswith(("Mathlib.", "OAI.NumberTheory.Transcendence.Deep.",
+                                            "OAI.NumberTheory.Transcendence.Geo.")), dep)
+        self.assertEqual(list(prepare.imports(solution)), imports + ["Tate.Divisors"])
+        self.assertEqual(challenge.count("sorry"), len(endpoints))
+        self.assertNotIn("sorry", solution)
+        start = "namespace TateDivisors"
+        shared = challenge.split(start, 1)[1].split("variable [CharZero", 1)[0].strip()
+        self.assertIn(shared, solution)
+        for root in endpoints:
+            header = "theorem " + root.split(".")[-1] + " "
+            signature = header + challenge.split(header, 1)[1].split(":= by", 1)[0] + ":= by"
+            self.assertIn(signature + "\n  sorry", challenge)
+            self.assertIn(signature, solution)
+
     def test_imports(self):
         text = ('module\n/- /- inner -/\nimport Bad.A\n-/\n'
                 'public import OAI.A -- import Bad.B\n'
