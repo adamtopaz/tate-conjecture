@@ -1,5 +1,7 @@
 # Upstream proofs for the projective and open cases
 
+See [the comparison statement and attribution](comparison.md) for the distinction between the scope of OpenAI’s paper and the stronger Lean input, including a checked application to arbitrary smooth projective cohomology.
+
 [FieldTate.lean](../Tate/FieldTate.lean) proves the implications from one specialization theorem and eight geometric inputs. All nine have Lean proof declarations with closed statements in [the pinned OpenAI tree](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean). Each declaration below has the prefix `OAI.NumberTheory.Transcendence.`.
 
 | Input | Proof at the pin | Role |
@@ -13,6 +15,8 @@
 | ChernLaws | [`PeriodRelations.Picard.ChernLaws.assembled`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Proofs/ChernClasses.lean#L15-L18) | Supplies the laws of the integral Betti first Chern class. |
 | Connectivity | [`Analytic.Connectivity.assembled`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/GeometricComparisons.lean#L18-L20) | Provides the analytic connectivity results used by the Picard proof. |
 | Algebraization | [`PeriodRelations.Picard.Algebraization.holds`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Proofs/PicardAlgebraization.lean#L23-L28) | Supplies algebraic line bundles in the integral Lefschetz argument. |
+
+The integral [Lefschetz (1,1) theorem](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/Kernel.lean#L652-L658) and [finite-level comparison of Chern classes](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/Etale.lean#L489-L497) are upstream theorems using these inputs. [Lefschetz](../Tate/Lefschetz.lean) and [FieldChern](../Tate/FieldChern.lean) pass to rational Betti classes and the compatible ℓ-adic classes.
 
 The [number-field proof](../Tate/NumberField.lean) can obtain its two period-system inputs from [TheoremG.assembled](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/PeriodComparison.lean#L551-L556) via `.applicability` and `.comparison` at `comparisonPP`. The proof for finitely generated fields instead uses specialization directly on smooth projective cohomology. It needs only the group inclusion at the chosen embedding. The stronger equality at very general embeddings plays no role.
 
