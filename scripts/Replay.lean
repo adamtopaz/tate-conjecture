@@ -29,7 +29,27 @@ private def targets : Array Name := #[
   `Tate.FieldBase.picard,
   `Tate.FieldBase.picard_integral,
   `Tate.geometric_numberField,
-  `Tate.arithmetic_numberField]
+  `Tate.arithmetic_numberField,
+  `Tate.FieldBase.galoisNS,
+  `Tate.FieldBase.galoisNS_clNS,
+  `Tate.FieldBase.galoisNSBase,
+  `Tate.FieldBase.galoisNSBase_tmul,
+  `Tate.FieldBase.cycleQ,
+  `Tate.FieldBase.cycleZ,
+  `Tate.FieldBase.cycleQ_clNS,
+  `Tate.FieldBase.cycleZ_clNS,
+  `Tate.FieldBase.cycleQ_equivariant,
+  `Tate.FieldBase.cycleZ_equivariant,
+  `Tate.FieldBase.cycleQ_exact,
+  `Tate.FieldBase.cycleZ_exact,
+  `Tate.FieldBase.fixedQ,
+  `Tate.FieldBase.fixedQ_apply,
+  `Tate.FieldBase.fixedZ,
+  `Tate.FieldBase.fixedZ_apply,
+  `Tate.FieldBase.finite_orbit_iff_finite_fix,
+  `Tate.FieldBase.finite_orbit_iff_finite_fix_integral,
+  `Tate.FieldBase.finite_orbit_iff_open,
+  `Tate.FieldBase.finite_orbit_iff_open_integral]
 
 /-- Traverse types and values, including proofs, opaque bodies and every
 inductive in a mutual block. Do not consult the exported axiom summaries. -/
@@ -68,7 +88,7 @@ unsafe def main (args : List String) : IO Unit := do
   for flag in flags do
     unless flag == "--audit-only" do throw <| IO.userError s!"Unknown flag {flag}"
   let (mod, roots) ← match names with
-    | [] => pure (`Tate.Divisors, targets)
+    | [] => pure (`Tate.Fixed, targets)
     | [m] => throw <| IO.userError s!"Expected at least one declaration in {m}"
     | m :: ns => pure (m.toName, (ns.map String.toName).toArray)
   Lean.withImportModules #[{ module := mod }] {} fun env => do

@@ -1,6 +1,6 @@
 module
 
-import Tate.Divisors
+import Tate.Fixed
 
 /-!
 # Check the conclusions without the span or representation abbreviations
@@ -10,6 +10,7 @@ conclusions against the explicit Galois action, the groups of line bundles
 and the first Chern class in each degree of the Kummer tower.
 -/
 
+noncomputable section
 namespace CheckDivisors
 
 open AlgebraicGeometry OAI.NumberTheory.Transcendence
@@ -65,6 +66,28 @@ example (v : Et.cohomZ (bar X L).X ℓ 2) :
   change v ∈ potentialZ X L ℓ ↔ v ∈ divisorSpanZ X L t ℓ
   rw [geometric_integral X L t ℓ]
 
+open PeriodRelations.Picard
+open scoped TensorProduct
+
+example (σ : Gal(L/k)) (x : ℤ_[ℓ] ⊗[ℤ] NS (bar X L)) :
+    cycleZ X L t ℓ (galoisNSBase X L ℤ_[ℓ] σ x) =
+      (cyclo k L ℓ σ).val • Et.pullZ ℓ 2 (act X L σ) (cycleZ X L t ℓ x) :=
+  cycleZ_equivariant X L t ℓ σ x
+
+example (σ : Gal(L/k)) (M : (bar X L).X.Line) :
+    galoisNS X L σ (clNS (bar X L) M) = clNS (bar X L) ((act X L σ).lineMap M) :=
+  galoisNS_clNS X L σ M
+
+example :
+    Representation.invariants (galoisNSBase X L ℤ_[ℓ]) ≃ₗ[ℤ_[ℓ]]
+      Representation.invariants (rhoTwZ X L ℓ) :=
+  fixedZ X L t ℓ
+
+example :
+    Representation.invariants (galoisNSBase X L ℚ_[ℓ]) ≃ₗ[ℚ_[ℓ]]
+      Representation.invariants (rhoTw X L ℓ) :=
+  fixedQ X L t ℓ
+
 end Projective
 
 section QuasiProjective
@@ -90,6 +113,24 @@ example (v : Et.cohomZ (bar X L).X ℓ 2) :
     v ∈ Submodule.span ℤ_[ℓ] (Set.range (c1Z (bar X L) t ℓ)) := by
   change v ∈ potentialZ X L ℓ ↔ v ∈ divisorSpanZ X L t ℓ
   rw [geometric_integral_open X L t ℓ]
+
+example (v : Et.cohomQ (bar X L).X ℓ 2) :
+    (∃ E : IntermediateField k L, FiniteDimensional k E ∧
+      ∀ σ ∈ E.fixingSubgroup,
+        ((cyclo k L ℓ σ).val : ℚ_[ℓ]) • Et.pullQ ℓ 2 (act X L σ) v = v) ↔
+      v ∈ Submodule.span ℚ_[ℓ] (Set.range (c1Q (bar X L) t ℓ)) := by
+  have h := finite_orbit_iff_finite_fix X L ℓ v
+  rw [geometric_open X L t ℓ] at h
+  exact h.symm
+
+example (v : Et.cohomZ (bar X L).X ℓ 2) :
+    (∃ E : IntermediateField k L, FiniteDimensional k E ∧
+      ∀ σ ∈ E.fixingSubgroup,
+        (cyclo k L ℓ σ).val • Et.pullZ ℓ 2 (act X L σ) v = v) ↔
+      v ∈ Submodule.span ℤ_[ℓ] (Set.range (c1Z (bar X L) t ℓ)) := by
+  have h := finite_orbit_iff_finite_fix_integral X L ℓ v
+  rw [geometric_integral_open X L t ℓ] at h
+  exact h.symm
 
 end QuasiProjective
 end CheckDivisors
