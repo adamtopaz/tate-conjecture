@@ -13,6 +13,10 @@ For the rational projective case the key step is the inclusion of the Mumford–
 
 Read the [Verso guide](book/TateGuide.lean) for the argument and an introduction to the Lean statements. It has [separate build instructions](book/README.md).
 
+## Audit the statement
+
+Read the [Comparator challenge](ComparatorChallenges/TateDivisors/Challenge.lean) for a formulation with no complex embedding. It specifies the Galois action and the Kummer classes for every compatible system of primitive roots. The [audit guide](ComparatorChallenges/README.md) explains the imported definitions, the two configurations and the independent solution module.
+
 ## Contributing
 
 Track work in issues. Use topic branches and submit pull requests with a precise statement of what was checked, the commands used and any remaining hypotheses. Ask a second reader to review the exact revision before merging. Keep dependencies pinned and build outputs out of Git. Coordinate shared builds and check resource headroom before compiling dependencies.

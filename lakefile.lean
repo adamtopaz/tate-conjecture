@@ -9,3 +9,7 @@ lean_lib OAI where
   srcDir := ".deps/lean"
 @[default_target]
 lean_lib Tate
+
+-- Both files declare the same endpoints. Build them as separate modules.
+lean_lib ComparatorChallenges where
+  globs := #[`ComparatorChallenges.+]

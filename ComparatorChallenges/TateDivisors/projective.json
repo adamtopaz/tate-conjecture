@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ComparatorChallenges.TateDivisors.Challenge",
+  "solution_module": "ComparatorChallenges.TateDivisors.Solution",
+  "theorem_names": [
+    "TateDivisors.projective"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
