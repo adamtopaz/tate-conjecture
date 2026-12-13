@@ -1,5 +1,7 @@
 # What was checked
 
+**The proof also passes with [all 3,277 upstream sources unmodified](pristine.md).** The table here records the first completed build with the default memory-saving patches. The [optional smaller build](../patches/low-memory/README.md) and the unmodified build have different proof terms, so their dependency counts differ.
+
 The reference revision [8d6a0ed](https://github.com/adamtopaz/tate-conjecture/commit/8d6a0ed2e92e1db260debf03b592e4a89f28fb74) contains 52 project modules. The [final theorems](../Tate/Divisors.lean) and [equivariant maps](../Tate/Fixed.lean) quantify over fields in Lean's small universe, any prime, any algebraic closure and, where needed for coordinates, any embedding of that closure into ℂ. The hypotheses on the scheme and field are visible in the declarations. `exists_complex_embedding` proves the embedding type is inhabited. No comparison, specialization, Picard or Hodge theorem is left as an assumption on the user.
 
 ## Dependencies
