@@ -98,6 +98,11 @@ If a cohomology class has only finitely many conjugates, can one write it as a l
                 This guide follows the proof in characteristic zero from a Galois orbit to a Hodge class and back to a line bundle.
 Along the way we explain which part of the period comparison is needed, why the argument works at every prime, and how to keep torsion when passing to integral coefficients.</p>
               <p>
+                The decisive comparison theorem comes from <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/PeriodComparison.lean#L1427-L1432">OpenAI's Lean library</a>.
+The implication from degree-two Mumford–Tate and Lefschetz (1,1) to Tate for divisors is <a href="https://www.math.ru.nl/~bmoonen/Papers/TMTCC1.pdf#page=1">classical</a>.
+This project formalizes the deduction, identifies the cycle maps and treats open varieties, descent and integral coefficients.
+See <a href="https://github.com/adamtopaz/tate-conjecture/blob/9ed28563f7dd6f3b62233233d50554adea704f71/docs/comparison.md">which arguments come from each source</a>.</p>
+              <p>
                 This is a working account of a Lean formalization developed with AI agents.
 Read the <a href="https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/Tate/Divisors.lean">Lean statements</a> alongside the exposition, or start with the <a href="https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/ComparatorChallenges/TateDivisors/Challenge.lean">standalone challenge</a>.
 The final chapter explains the scope and limits of the checks.

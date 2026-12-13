@@ -78,7 +78,7 @@
             <div class="split-toc">
               <div class="title">
                 <label for="--verso-manual-toc-projective" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-projective" checked="checked"></label><span class="number">2.</span> <span class="current"><a href="From-Galois-orbits-to-Hodge-classes/#projective">From Galois orbits to Hodge classes</a></span></div>
-              <table><tr class="numbered"><td class="num">2.1.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#twist">Account for the twist</a></td></tr><tr class="numbered"><td class="num">2.2.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#inclusion">Use the inclusion in the right direction</a></td></tr><tr class="numbered"><td class="num">2.3.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#rational-span">Descend the span</a></td></tr><tr class="numbered"><td class="num">2.4.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#lefschetz">Recover the line bundles</a></td></tr></table></div>
+              <table><tr class="numbered"><td class="num">2.1.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#twist">Account for the twist</a></td></tr><tr class="numbered"><td class="num">2.2.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#inclusion">Use the inclusion in the right direction</a></td></tr><tr class="numbered"><td class="num">2.3.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#comparison-scope">Which comparison theorem applies?</a></td></tr><tr class="numbered"><td class="num">2.4.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#rational-span">Descend the span</a></td></tr><tr class="numbered"><td class="num">2.5.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#lefschetz">Recover the line bundles</a></td></tr></table></div>
             </div>
           </div>
         <div class="last"></div>
@@ -138,8 +138,26 @@ The inclusion suffices even when it is strict.
 The stronger statement about equality at very general embeddings can be omitted.</p>
               </section>
             <section>
+              <h2 id="comparison-scope">
+                2.3. Which comparison theorem applies?<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=comparison-scope" title="Permalink">🔗</a></span></h2>
+              <p>
+                OpenAI's <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026/build/main.tex#L70-L77">Mumford–Tate paper</a> announces results for abelian varieties and 1-motives.
+Our <code class="math inline">X</code> can be any smooth projective scheme.
+What lets us apply a comparison theorem to <code class="math inline">H^2(X)(1)</code>?</p>
+              <p>
+                In the pinned Lean library, <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/MumfordTate/Spec/Statement.lean#L16-L22">the generators</a> include cohomology in every degree of every smooth projective scheme.
+This includes <code class="math inline">H^2(X)</code> and <code class="math inline">H^2(\mathbf P^1)</code>.
+The construction of the twist above therefore puts the required system in the class covered by <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/MumfordTate/Spec/Statement.lean#L110-L138">specialization</a>.
+In <a href="https://github.com/adamtopaz/tate-conjecture/blob/9ed28563f7dd6f3b62233233d50554adea704f71/Tate/FieldHodge.lean#L61-L79">the local proof</a>, <code>generated_twist</code> establishes eligibility and <code>hz.contained</code> gives the inclusion.</p>
+              <p>
+                A <a href="https://github.com/adamtopaz/tate-conjecture/blob/9ed28563f7dd6f3b62233233d50554adea704f71/scripts/CheckComparison.lean">separate Lean check</a> spells out the two matrix groups on cohomology in an arbitrary degree.
+In an Artin-compatible basis it identifies the étale matrices with actual Galois pullbacks.
+It verifies inclusion at every embedding and equality away from a countable union of proper hypersurfaces in transcendence-basis coordinates.
+Over a number field these coordinates form the empty tuple, so the equality holds at every embedding.</p>
+              </section>
+            <section>
               <h2 id="rational-span">
-                2.3. Descend the span<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=rational-span" title="Permalink">🔗</a></span></h2>
+                2.4. Descend the span<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=rational-span" title="Permalink">🔗</a></span></h2>
               <p>
                 The rational Hodge vectors in the twisted structure are the rational points fixed by the Mumford–Tate group.
 The fixed subspace over <code class="math inline">\mathbf C</code> is their complex span.
@@ -160,16 +178,17 @@ The Lean theorem <code>Tate.FieldBase.finite_mem_hodge_span</code> finishes the 
               </section>
             <section>
               <h2 id="lefschetz">
-                2.4. Recover the line bundles<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=lefschetz" title="Permalink">🔗</a></span></h2>
+                2.5. Recover the line bundles<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=lefschetz" title="Permalink">🔗</a></span></h2>
               <p>
                 Pull a rational generator <code class="math inline">w</code> across base change to <code class="math inline">Y</code>.
 Choose a nonzero integer <code class="math inline">d</code> and an integral Betti class mapping to <code class="math inline">dw</code>.
 This is possible by localization, even when integral Betti cohomology has torsion.
 The integral lift still complexifies into <code class="math inline">F^1</code>.</p>
               <p>
-                Lefschetz (1,1) and algebraization give a line bundle <code class="math inline">M</code> on <code class="math inline">Y</code> representing the class.
+                <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/Kernel.lean#L652-L658">Integral Lefschetz (1,1)</a> in OpenAI's library gives a line bundle <code class="math inline">M</code> on <code class="math inline">Y</code> representing the class.
 It matters here that the line bundle exists over the specified algebraically closed field <code class="math inline">L</code>.
-On comparison with étale cohomology its Betti Chern class becomes the Kummer class of the same line bundle.
+OpenAI's <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/Etale.lean#L489-L497">finite-level comparison</a> identifies the reduction of the Betti Chern class with the Kummer class of the same bundle.
+<a href="https://github.com/adamtopaz/tate-conjecture/blob/9ed28563f7dd6f3b62233233d50554adea704f71/Tate/FieldChern.lean">Our construction</a> makes these identifications compatible throughout the tower.
 Thus <code class="math inline">w</code> contributes <code class="math inline">d^{-1}c_1(M)</code> to the span.
 Every nonzero integer has an inverse in <code class="math inline">\mathbf Q_\ell</code>, including <code class="math inline">\ell</code>.</p>
               <p>
