@@ -51,7 +51,7 @@ private lemma dimension_pieces (X : SchFT k) (g : X.X → ℕ) (V : ℕ → X.X.
     exact ⟨⟨_,a⟩,ha⟩
 
 
-variable [Mixed] [Poincare] [AnRegular] [Resolution]
+variable [HBFinite] [Poincare] [AnRegular] [Resolution]
     {ι : Type*} (g : ι → Gauge s) (w : ι → ℂ)
 
 /-- All classes fixed by the normalized operators lift through the given map. -/
