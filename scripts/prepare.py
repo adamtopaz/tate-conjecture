@@ -145,7 +145,27 @@ def stage(rel, data):
     os.replace(tmp.name, dest)
 
 
-def dependencies(repo, modules, *, pristine=False):
+def source_options(parser):
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--pristine", action="store_true", help="use unmodified upstream proofs")
+    mode.add_argument("--low-memory", action="store_true",
+                      help="also apply the optional patches for smaller machines")
+
+
+def proof_patch(name, *, pristine, low_memory):
+    """Choose at most one patch per module. Every patch targets the pinned source."""
+    if pristine:
+        return None
+    base = ROOT / "patches" / (name + ".patch")
+    extra = base.parent / "low-memory" / base.name
+    if low_memory and extra.is_file():
+        if base.is_file():
+            raise SystemExit(f"Conflicting patches for {name}")
+        return extra
+    return base if base.is_file() else None
+
+
+def dependencies(repo, modules, *, pristine=False, low_memory=False):
     """Check Git blobs for every reachable OpenAI import and collect mathlib imports."""
     files = check_checkout(repo)
     pending, checked, mathlib = list(modules), set(), set()
@@ -168,10 +188,10 @@ def dependencies(repo, modules, *, pristine=False):
             digest = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
             if files.get("lean/" + rel) != digest:
                 raise SystemExit(f"Modified or unpinned source {rel}")
-            patch = ROOT / "patches" / (name + ".patch")
-            if patch.is_file() and not pristine:
+            patch = proof_patch(name, pristine=pristine, low_memory=low_memory)
+            if patch is not None:
                 data = patch_source(data, rel, patch)
-                print(f"Applied {patch.name} to the local build copy.", flush=True)
+                print(f"Applied {patch.relative_to(ROOT)} to the local build copy.", flush=True)
             stage(rel, data)
         else:
             data = (ROOT / rel).read_bytes()
@@ -185,7 +205,7 @@ def dependencies(repo, modules, *, pristine=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path, help="existing openai/math checkout")
-    parser.add_argument("--pristine", action="store_true", help="use unmodified upstream proofs")
+    source_options(parser)
     parser.add_argument("--cache", action="store_true", help="fetch targeted mathlib cache")
     parser.add_argument("modules", nargs="*", default=["Tate"], help="Lean modules to prepare")
     args = parser.parse_args()
@@ -194,7 +214,7 @@ def main():
     if LINK.is_symlink() or LINK.exists():
         if linked_checkout() != repo:
             raise SystemExit(f"{LINK} already exists and does not point at {target}")
-    deps = dependencies(repo, args.modules, pristine=args.pristine)
+    deps = dependencies(repo, args.modules, pristine=args.pristine, low_memory=args.low_memory)
     if not LINK.is_symlink():
         LINK.symlink_to(target, target_is_directory=True)
     if args.cache and deps:

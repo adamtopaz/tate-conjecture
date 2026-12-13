@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-from prepare import ROOT, cache_lock, dependencies, linked_checkout
+from prepare import ROOT, cache_lock, dependencies, linked_checkout, source_options
 
 GIB = 1 << 30
 BUILD = ROOT / ".lake" / "build"
@@ -89,7 +89,7 @@ def run(args):
     os.environ.setdefault("MIMALLOC_ALLOW_THP", "0")
     os.environ.setdefault("MIMALLOC_EAGER_COMMIT", "0")
     check_limits(args, 0)
-    dependencies(repo, args.modules, pristine=args.pristine)
+    dependencies(repo, args.modules, pristine=args.pristine, low_memory=args.low_memory)
     if args.trim_setup:
         trim_setup()
     check_limits(args, 0)
@@ -123,7 +123,7 @@ def interrupted(_signum, _frame):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("modules", nargs="*", default=["Tate"])
-    parser.add_argument("--pristine", action="store_true", help="use unmodified upstream proofs")
+    source_options(parser)
     parser.add_argument("--jobs", type=int, default=1, help="CPU and thread limit")
     parser.add_argument("--memory", type=int, default=8, help="private memory budget in GiB")
     parser.add_argument("--reserve-memory", type=int, default=4, help="free memory floor in GiB")
