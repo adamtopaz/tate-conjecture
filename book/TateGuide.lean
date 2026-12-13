@@ -17,7 +17,9 @@ This guide follows the proof in characteristic zero from a Galois orbit to a Hod
 Along the way we explain which part of the period comparison is needed, why the argument works at every prime, and how to keep torsion when passing to integral coefficients.
 
 This is a working account of a Lean formalization developed with AI agents.
+Read the [Lean statements](https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/Tate/Divisors.lean) alongside the exposition, or start with the [standalone challenge](https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/ComparatorChallenges/TateDivisors/Challenge.lean).
 The final chapter explains the scope and limits of the checks.
+The [project repository](https://github.com/adamtopaz/tate-conjecture) tracks further work.
 
 # The statements
 %%%
@@ -445,6 +447,28 @@ def fixedZ :
 The formula `fixedZ_apply` identifies its value with the value of the same cycle map on the underlying vector.
 This prevents an abstract isomorphism unrelated to Chern classes from substituting for the asserted map.
 
+## Audit the statement without a complex embedding
+%%%
+tag := "challenge"
+%%%
+
+The [Comparator challenge](https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/ComparatorChallenges/TateDivisors/Challenge.lean) imports the geometry and étale cohomology it needs without importing the Tate proof.
+Look first at `Assertions`.
+It gives the Galois action on the fiber product, the positive cyclotomic twist, and the generators of each span.
+The two theorem holes ask for these assertions in the projective and quasi-projective cases.
+
+The formulation uses no embedding into $`\mathbf C`.
+It requires the existence of compatible primitive roots of orders $`\ell^n`.
+For *every* such system it asks for a unique class map with the specified Kummer components and the three span properties.
+The [solution](https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/ComparatorChallenges/TateDivisors/Solution.lean) uses an embedding internally to produce one system.
+Two systems differ at level $`n` by a unit modulo $`\ell^n`.
+These units and their inverses are compatible as $`n` varies.
+They give an element of $`\mathbf Z_\ell^\times` and its inverse, so a change of coordinates rescales every generator by the same unit and preserves each span.
+
+The [tests on the projective line](https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/scripts/CheckKummer.lean) give a concrete check.
+Before applying Tate, they compute a free rank-one module with trivial action after twisting.
+Applying the integral span statement gives, for each prime, one geometric line bundle whose Kummer class has order exactly $`\ell^n` for every $`n`, in every choice of primitive coordinates.
+
 ## Check the statements and the bodies
 %%%
 tag := "checks"
@@ -469,6 +493,7 @@ Inspection of the 34 roots reached 239,145 declarations and exactly the three li
 Full replay uses the same kernel as Lean.
 The mathematical meanings of the definitions still require inspection, which is why we began with the schemes, actions and cycle classes.
 The scope is characteristic zero throughout.
+See the [verification record](https://github.com/adamtopaz/tate-conjecture/blob/main/docs/checks.md) for the checks performed and the [Comparator instructions](https://github.com/adamtopaz/tate-conjecture/blob/main/ComparatorChallenges/README.md) to compare the challenge with the solution.
 
 # Software credits
 %%%

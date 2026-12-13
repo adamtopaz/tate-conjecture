@@ -177,7 +177,7 @@ def stage(rendered, dest, quotes):
             require(not re.search(r"(?<![\w.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![\w.])", text),
                     f"Review numerical host address in {rel}")
             for s in ("/home/", "/var/tmp/", "/.lake/", "file://", "adamtopaz/global-tilting",
-                      "github.com/adamtopaz/tate-conjecture", "BEGIN OPENSSH"):
+                      "BEGIN OPENSSH"):
                 require(s not in text, f"Review unexpected internal reference in {rel}")
             dst.write_text(text)
         shutil.copyfile(HERE / ".lake/packages/verso/LICENSE", site / "Verso-LICENSE.txt")

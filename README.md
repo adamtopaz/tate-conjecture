@@ -1,5 +1,7 @@
 # The Tate conjecture for divisors
 
+[Read the Verso guide](https://adamtopaz.github.io/tate-conjecture/) · [Inspect the statement](ComparatorChallenges/TateDivisors/Challenge.lean) · [Check the proof](docs/checks.md)
+
 Lean 4.34.1 checks the Tate conjecture for divisors over **finitely generated fields of characteristic zero at every prime**. [Divisors](Tate/Divisors.lean) supplies the comparison proofs and states the results. [Fixed](Tate/Fixed.lean) gives the equivariant cycle maps, the isomorphisms on Galois invariants and the finite-extension criteria. The final statements have no comparison hypotheses.
 
 Let X be a smooth quasi-projective scheme over a finitely generated field k of characteristic zero. Fix an algebraic closure L and any prime ℓ.
@@ -11,7 +13,7 @@ Let X be a smooth quasi-projective scheme over a finitely generated field k of c
 
 For the rational projective case the key step is the inclusion of the Mumford–Tate group in connected monodromy at the chosen embedding. It puts any finite-orbit vector in the ℚℓ-span of rational Hodge vectors. Lefschetz (1,1), algebraization and comparison with Kummer classes give line bundles on the geometric fiber. For open schemes we first lift finite-orbit vectors to a smooth projective compactification. A norm argument descends invariant rational combinations. The [input guide](docs/inputs.md) tracks the geometric and comparison results. See the [verification record](docs/checks.md) for pins, checks and scope.
 
-Read the [Verso guide](book/TateGuide.lean) for the argument and an introduction to the Lean statements. It has [separate build instructions](book/README.md).
+The [guide](https://adamtopaz.github.io/tate-conjecture/) follows the proof from a Galois orbit to a Hodge class and back to a line bundle. See its [Verso source](book/TateGuide.lean) and [build instructions](book/README.md). This formalization was developed with AI agents. We welcome independent checks of both the proof and the interpretation of its definitions.
 
 ## Audit the statement
 

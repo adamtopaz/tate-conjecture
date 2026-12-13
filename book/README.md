@@ -1,5 +1,7 @@
 # Verso guide
 
+[Read the published guide](https://adamtopaz.github.io/tate-conjecture/). The `gh-pages` branch serves a reviewed static build from its root. The sources are on `main`.
+
 [TateGuide.lean](TateGuide.lean) contains the exposition. The chapters on statements and verification include four declaration signatures from [Divisors](../Tate/Divisors.lean) and [Fixed](../Tate/Fixed.lean). The verification chapter also links to the pinned public definitions. The [verification record](../docs/checks.md) documents the proof checks.
 
 This is a separate Lake package with a pinned Verso dependency. It uses the parent Lean toolchain and does not depend on the proof build. From this directory, with Python 3.10+, Git, elan and a C toolchain available, run
