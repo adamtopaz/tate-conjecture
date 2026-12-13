@@ -18,7 +18,8 @@ run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for n in [``Geo.dRinc_unit, ``Cell.BETIsoZ_δB, ``Deep.Weave.pay_morph,
       ``Deep.Period.snView, ``Deep.Period.trunc_preserves, ``Deep.Period.snTruncate_zero,
-      ``Deep.Period.batch_morph, ``Deep.Period.witness_good, ``Deep.Period.openView,
+      ``Deep.Period.batch_morph, ``Deep.Period.witness_good, ``Deep.Period.map_of_tray,
+      ``Deep.Period.openView,
       ``Deep.Period.openView_snJ, ``LogFam.hunit, ``LogFam.DMap.hcell_hunit] do
     let axioms ← collectAxioms n
     for a in axioms do
