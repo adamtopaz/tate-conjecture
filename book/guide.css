@@ -1,0 +1,147 @@
+/* The chapter body stays centered when the contents panel is resized. */
+:root {
+  --ink: #162b35;
+  --sea: #086457;
+  --rule: #ceddd9;
+  --paper: #fdfefc;
+  --verso-text-font-family: Charter, Georgia, "Liberation Serif", serif;
+  --verso-structure-font-family: system-ui, sans-serif;
+  --verso-code-font-family: ui-monospace, "DejaVu Sans Mono", monospace;
+  --verso-text-color: var(--ink);
+  --verso-structure-color: var(--ink);
+  --verso-code-color: #174f5a;
+  --verso-toc-background-color: #f4f8f6;
+  --verso-selected-color: #d7eee8;
+  --verso-header-height: 3.65rem;
+}
+body { background: var(--paper); }
+header {
+  background: white;
+  border-bottom: 1px solid var(--rule);
+  box-shadow: none;
+}
+header .header-title {
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--sea);
+  letter-spacing: -.02em;
+}
+#toc .split-tocs { padding: .75rem .65rem; }
+#toc .split-toc { font-size: .9rem; line-height: 1.42; }
+#toc .split-toc td { padding-block: .32rem; }
+#toc .split-toc .title {
+  color: var(--sea);
+  font-size: .82rem;
+  font-weight: 680;
+  margin: .6rem 0;
+}
+#toc .num { color: var(--sea); }
+main .content-wrapper {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.1rem, 5cqi, 2.5rem);
+  padding-bottom: 3rem;
+}
+main section { min-width: 0; }
+main section p, main section li {
+  font-size: 1.17rem;
+  line-height: 1.59;
+  overflow-wrap: anywhere;
+}
+main section a, main section a:visited {
+  overflow-wrap: anywhere;
+  color: var(--sea);
+  text-underline-offset: .17em;
+}
+main h1, main h2 {
+  font-family: var(--verso-text-font-family);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.13;
+  text-wrap: balance;
+}
+main h1 { font-size: clamp(2rem, 5.6cqi, 2.75rem); }
+main h2 {
+  font-size: clamp(1.55rem, 4.1cqi, 1.95rem);
+  margin-top: 1.75em;
+  margin-bottom: .65em;
+}
+main .titlepage h1 {
+  text-align: left;
+  font-size: clamp(2.5rem, 7.4cqi, 3.6rem);
+  margin-inline-start: -.25em;
+}
+main .titlepage h1::before {
+  content: "Arithmetic geometry  /  Lean 4";
+  display: block;
+  margin-bottom: 1.25rem;
+  font: 650 .76rem/1.2 var(--verso-structure-font-family);
+  margin-inline-start: .85em;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--sea);
+}
+main .titlepage > p:first-of-type { font-size: 1.3rem; line-height: 1.46; }
+main ol.section-toc { padding: 0; }
+main .section-toc li {
+  margin-left: 0;
+  text-indent: 0;
+  font: 560 1rem/1.35 var(--verso-structure-font-family);
+  padding: .64em 0;
+  border-top: 1px solid var(--rule);
+}
+main .section-toc li .number {
+  color: var(--sea);
+  display: inline-block;
+  min-width: 1.8rem;
+  font-variant-numeric: tabular-nums;
+}
+main .section-toc a { color: var(--ink); }
+main .local-button { color: var(--sea); font-size: .88rem; }
+main .prev-next-buttons .where { max-width: 24ch; }
+main code:not(.math) {
+  overflow-wrap: anywhere;
+  font-size: .81em;
+}
+main pre {
+  background: #edf5f2;
+  padding: 1rem;
+  border-inline-start: .18rem solid var(--sea);
+  border-radius: .15rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  max-width: 100%;
+}
+main code.math.display {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+}
+main .katex { font-size: 1.06em; }
+main .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: .3rem 0;
+  margin-block: .6rem;
+}
+@media screen and (max-width: 900px) {
+  :root { --search-bar-width: min(11rem, 35vw); }
+  main .local-button { font-size: .81rem; }
+}
+@media screen and (max-width: 600px) {
+  :root { --search-bar-width: min(9rem, 33vw); }
+  header .header-title { font-size: 1rem; }
+  main .prev-next-buttons .where { max-width: 14ch; }
+  main section p, main section li { font-size: 1.08rem; }
+  main .titlepage > p:first-of-type { font-size: 1.17rem; }
+  main pre { font-size: .9rem; }
+}
+@media screen and (max-width: 360px) {
+  header .header-title { font-size: .89rem; }
+  main .prev-next-buttons .where { max-width: 10ch; }
+}
+@media print {
+  main .content-wrapper { max-width: none; }
+  main pre { white-space: pre-wrap; }
+  .prev-next-buttons { display: none; }
+}
