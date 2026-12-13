@@ -1,0 +1,34 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Relative/ChartModel.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Relative/ChartModel.lean
+@@ -132,7 +132,15 @@
+   letI := (constMap X s.spSections).scalar
+   let f : (u M m).hcell W i →ₛₗ[σ] (forms X).hcell W i :=
+     ⟨((h.pullD r).hcell W i).toAddHom, h.pullD_act r W i⟩
+-  f
++  -- Compare the scalar actions for an arbitrary sheaf theory before
++  -- specializing to de Rham cohomology. The map itself is the identity.
++  let rewrap (D : DiffSpace.SheafTheory) (F : J ⥤ DiffSpace)
++      (s' : DiffSpace.Scalars F B) (W : Cell J) (i : ℤ)
++      {V : Type} [AddCommGroup V] [Module A V]
++      (f : letI := D.scalars s'; V →ₛₗ[σ] (D.coeffs F).hcell W i) :
++      letI := D.hyper.scalars s'
++      V →ₛₗ[σ] (W.coh (D.hyper.eval F)).H i := f
++  rewrap DiffSpace.deRham (spaces X) (spaceScalars X s.spSections) W i f
+
+ lemma wrapped_nat
+     {C : Type} [CommRing C] {T : LogSch} {Y : J ⥤ LogFam T} {t : T.X ⟶ Sp C}
+@@ -161,9 +169,13 @@
+ def toBundle : D.H m →ₛₗ[scale p] S.Bundle c :=
+   wrapped D.over b S.markCell S.r
+
++-- Use the same identity at the level of elements for a general diagram.
+ set_option maxHeartbeats 700000 in
+ lemma toBundle_apply (x : D.H m) :
+-    D.toBundle b x = (D.pullBundle b).hcell S.markCell S.r x :=
++    D.toBundle b x =
++      (let view {J : Type} [SmallCategory J] {T : LogSch} (X : J ⥤ LogFam T)
++          (W : Cell J) (i : ℤ) (v : (forms X).hcell W i) : hcell X W i := v
++       view (S.C.chartLog c) S.markCell S.r ((D.pullBundle b).hcell S.markCell S.r x)) :=
+   wrapped_apply D.over b S.markCell S.r x
+
+ variable {A : Type} [CommRing A]

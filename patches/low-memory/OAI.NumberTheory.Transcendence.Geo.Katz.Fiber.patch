@@ -1,0 +1,54 @@
+--- a/OAI/NumberTheory/Transcendence/Geo/Katz/Fiber.lean
++++ b/OAI/NumberTheory/Transcendence/Geo/Katz/Fiber.lean
+@@ -74,4 +74,40 @@
+   CxSh.sectionCx CxSh.god CxSh.Arrow.rg CxSh.Hom.rg
+
++-- Transport a comparison of cohomology classes by the equalities of diagrams.
++-- This keeps the kernel from unfolding the full resolution on a log family.
++private lemma transfer {A A' B H H' : Jᵒᵖ ⥤ Cx.{0}}
++    (ea : A = A') (eh : H = H')
++    (f : Cx.NatX A H) (f' : Cx.NatX A' H') (g : Cx.NatX B H) (g' : Cx.NatX B H')
++    (hf : ∀ j, HEq (f.app j) (f'.app j)) (hg : ∀ j, HEq (g.app j) (g'.app j))
++    (x : (W.coh A).H i) (x' : (W.coh A').H i) (hx : HEq x x') (z : (W.coh B).H i)
++    (h : (W.cohNat f).H i x = (W.cohNat g).H i z) :
++    (W.cohNat f').H i x' = (W.cohNat g').H i z := by
++  subst A' H'
++  have ef : f = f' := Cx.NatX.ext fun j => eq_of_heq (hf j)
++  have eg : g = g' := Cx.NatX.ext fun j => eq_of_heq (hg j)
++  subst f' g'
++  cases hx
++  exact h
++
++-- Identify the two comparisons before specializing to the analytic fiber.
++private lemma bridge_spaces {I : Type*} [Category* I] {A B : I ⥤ DiffSpace}
++    (G : J ⥤ I) (η : A ⟶ B) (r : DiffSpace.Scalars A ℂ)
++    (x : (DiffSpace.diffs (G ⋙ B)).cdga.cx.hcell W i)
++    (x' : (W.coh (G.op ⋙ DiffSpace.derived.eval B)).H i) (hx : HEq x x')
++    (z : (W.coh (G.op ⋙ DiffSpace.Scalars.source A ℂ)).H i)
++    (h : (DiffSpace.allows (Functor.whiskerLeft G η)).map.arrow.cx.hcell W i x =
++      (r.reindex G).over.constMap.single.arrow.hcell W i z) :
++    (W.cohNat ((DiffSpace.derived.nat η).whisker G.op)).H i x' =
++      (W.cohNat (r.augment.whisker G.op)).H i z :=
++  transfer W i (DiffSpace.deRham.hyper_eval (G ⋙ B)).symm
++    (DiffSpace.deRham.hyper_eval (G ⋙ A)).symm
++    (DiffSpace.allows (Functor.whiskerLeft G η)).map.arrow.cx.rg
++    ((DiffSpace.derived.nat η).whisker G.op) (r.reindex G).over.constMap.single.rg
++    (r.augment.whisker G.op) (fun _ => HEq.rfl) (fun _ => HEq.rfl) x x' hx z
++    (h.trans (DFunLike.congr_fun (Coeffs.Hom.hcell_arrow (r.reindex G).over.constMap.single W i) z))
++
++private lemma hcoeff_heq {S : LogSch} (F : J ⥤ LogFam S) (α : K →+* S.X.𝒪.Sections)
++    (x : hcell F W i) : HEq (hcoeff F α W i x) x := HEq.rfl
++
+ set_option maxHeartbeats 800000 in
+ private lemma bridge (x : hcell (alg Y) W i) (z : W.HSh (an κ Y) ℂ i)
+@@ -79,8 +115,6 @@
+     (W.cohNat ((NtoHol κ).whisker Y.op)).H i x =
+       (W.cohNat ((toHol κ).whisker Y.op)).H i z := by
+-  have ex : compare κ Y W i x = (W.cohNat ((NtoHol κ).whisker Y.op)).H i x := rfl
+-  have ez : betti κ Y W i z = (W.cohNat ((toHol κ).whisker Y.op)).H i z :=
+-    (DFunLike.congr_fun (Coeffs.Hom.hcell_arrow (c κ Y).single W i) z).trans rfl
+-  exact ex.symm.trans (h.trans ez)
++  exact bridge_spaces W i Y (compareSpaces κ) (holScalars κ)
++    (hcoeff (alg Y) (LogSch.spScalars K) W i x) x (hcoeff_heq W i (alg Y) (LogSch.spScalars K) x) z h
+
+ attribute [local irreducible] compare betti toHol

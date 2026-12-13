@@ -56,7 +56,7 @@ Track work in issues. Use topic branches and submit pull requests with a precise
 
 ## Reproduce a check
 
-Use Python 3.10+ on Unix, Git and [elan](https://github.com/leanprover/elan). The Lean version is fixed in `lean-toolchain`. We use the same mathlib and transitive dependency revisions as the pinned OpenAI tree. The `OAI` link points at an unmodified checkout. Lake builds from verified copies under `.deps/lean`. A small set of [proof patches](patches/README.md) reduces the memory cost of checking upstream definitional equalities. Pass `--pristine` to both Python commands for the original proofs. Only imports reachable from the requested modules are built.
+Use Python 3.10+ on Unix, Git and [elan](https://github.com/leanprover/elan). The Lean version is fixed in `lean-toolchain`. We use the same mathlib and transitive dependency revisions as the pinned OpenAI tree. The `OAI` link points at an unmodified checkout. Lake builds from verified copies under `.deps/lean`. A small set of [proof patches](patches/README.md) reduces the memory cost of checking upstream definitional equalities. Pass `--pristine` to both Python commands for the original proofs. The optional [lower-memory mode](patches/low-memory/README.md) adds five changes and includes instructions for comparing the exported Lean declarations with a reference build. Only imports reachable from the requested modules are built.
 
 On Linux, from the repository root run
 

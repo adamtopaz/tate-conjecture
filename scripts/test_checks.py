@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from subprocess import run
 import signal
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -86,9 +87,54 @@ class ProjectChecks(unittest.TestCase):
                                 ROOT=root, URL=repo.as_uri(), REV=rev):
                 local = prepare.checkout()
                 self.assertEqual(prepare.dependencies(local, ["Tate"]), ["Mathlib.Data.Real.Basic"])
+                staged = root / ".deps" / source
+                extra = root / "patches/low-memory/OAI.NumberTheory.Transcendence.A.patch"
+                extra.parent.mkdir(parents=True)
+                extra.write_text("--- a/OAI/NumberTheory/Transcendence/A.lean\n"
+                                 "+++ b/OAI/NumberTheory/Transcendence/A.lean\n"
+                                 "@@ -1 +1,2 @@\n import Mathlib.Data.Real.Basic\n+-- Proof change\n")
+                prepare.dependencies(local, ["Tate"], low_memory=True)
+                original = (repo / source).read_bytes()
+                self.assertEqual(staged.read_bytes(), original + b"-- Proof change\n")
+                self.assertEqual((local / source).read_bytes(), original)
+                prepare.dependencies(local, ["Tate"], pristine=True)
+                self.assertEqual(staged.read_bytes(), original)
+                prepare.dependencies(local, ["Tate"], low_memory=True)
+                prepare.dependencies(local, ["Tate"])
+                self.assertEqual(staged.read_bytes(), original)
                 (local / source).write_text("import Other\n")
-                with self.assertRaisesRegex(SystemExit, "Modified or unpinned"):
-                    prepare.dependencies(local, ["Tate"])
+                for mode in ({}, {"pristine": True}, {"low_memory": True}):
+                    with self.assertRaisesRegex(SystemExit, "Modified or unpinned"):
+                        prepare.dependencies(local, ["Tate"], **mode)
+
+    def test_source_modes(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(prepare, "ROOT", Path(tmp)):
+            base = Path(tmp) / "patches" / "OAI.T.patch"
+            extra = base.parent / "low-memory" / base.name
+            extra.parent.mkdir(parents=True)
+            extra.touch()
+
+            def select(low=False, pristine=False):
+                return prepare.proof_patch("OAI.T", pristine=pristine, low_memory=low)
+
+            self.assertIsNone(select())
+            self.assertIsNone(select(pristine=True))
+            self.assertEqual(select(low=True), extra)
+            base.touch()
+            self.assertIsNone(select(pristine=True))
+            self.assertEqual(select(), base)
+            with self.assertRaisesRegex(SystemExit, "Conflicting patches"):
+                select(low=True)
+            extra.unlink()
+            self.assertEqual(select(low=True), base)
+
+    def test_incompatible_source_modes(self):
+        for name in ("prepare", "build"):
+            r = run([sys.executable, str(prepare.ROOT / "scripts" / (name + ".py")),
+                     "--pristine", "--low-memory"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("--pristine", r.stderr)
+            self.assertIn("--low-memory", r.stderr)
 
     def test_proof_patch(self):
         with tempfile.TemporaryDirectory() as tmp:
