@@ -96,6 +96,7 @@ def check_checkout(repo):
         raise SystemExit("Lean toolchain differs from upstream")
     packages = json.loads(git(repo, "show", f"{REV}:lean/lake-manifest.json"))["packages"]
     versions = {p["name"]: (p["url"], p["rev"]) for p in packages if p["type"] == "git"}
+    versions["OAI"] = (URL, REV)
     for p in json.loads((ROOT / "lake-manifest.json").read_text())["packages"]:
         if versions.get(p["name"]) != (p["url"], p["rev"]):
             raise SystemExit(f"Dependency mismatch for {p['name']}")
@@ -219,7 +220,7 @@ def main():
         LINK.symlink_to(target, target_is_directory=True)
     if args.cache and deps:
         os.environ.setdefault("LEAN_NUM_THREADS", "2")
-        subprocess.run(["lake", "exe", "cache", "get", *deps], cwd=ROOT, check=True)
+        subprocess.run(["lake", "-f", "lakefile.staged.lean", "exe", "cache", "get", *deps], cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

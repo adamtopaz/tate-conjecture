@@ -6,29 +6,21 @@ This repository gives a Lean 4.34.1 proof of the Tate conjecture for divisors ov
 
 ## Audit the proof
 
-Read [the challenge](ComparatorChallenges/TateDivisors/Challenge.lean#L69-L99) and [the imported definitions](ComparatorChallenges/README.md#imported-definitions-to-inspect). The two `sorry` proofs are the questions. The [solution](ComparatorChallenges/TateDivisors/Solution.lean) lives in a separate module.
+Read [the statement and both questions](ComparatorChallenges/TateDivisors/Challenge.lean#L69-L99) and [the imported definitions](ComparatorChallenges/README.md#imported-definitions-to-inspect). The two `sorry` proofs are the questions. The [solution](ComparatorChallenges/TateDivisors/Solution.lean) is a separate module.
 
-For an audit **without Python scripts or patches**, start in a fresh checkout of this repository with elan and Git supporting `clone --revision` (tested with Git 2.54). This gets the original [OpenAI revision](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean) and builds just the question.
+The [Lake file](lakefile.lean#L8-L11) requires [OpenAI’s Lean package](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean) directly at `0a7d702ba75db81ba09de7600adeefcd637588c1`. Use Git and [elan](https://github.com/leanprover/elan) in a fresh checkout with the committed [manifest](lake-manifest.json). The default build uses the original OpenAI proof files. **No preparation script is needed.**
 
 ```sh
-set -eu
-pin=0a7d702ba75db81ba09de7600adeefcd637588c1
-git clone --revision="$pin" --depth=1 --filter=blob:none --no-checkout \
-  https://github.com/openai/math.git .deps
-git -C .deps sparse-checkout set --cone \
-  lean/OAI/NumberTheory/Transcendence lean/OAI/NumberTheory/Approximation
-git -C .deps checkout --detach "$pin"
-test "$(git -C .deps rev-parse HEAD)" = "$pin"
-git -C .deps diff --exit-code HEAD -- lean/OAI
 export LEAN_NUM_THREADS=1
 lake exe cache get  # optional mathlib cache
 lake build +ComparatorChallenges.TateDivisors.Challenge:olean
+git -C .lake/packages/OAI rev-parse HEAD
 ```
 
-* **Independent comparison.** Use the [pinned Comparator tools with `main.json`](ComparatorChallenges/README.md#run-comparator-on-linux) before compiling the solution in that checkout. Skip the Python preparation since Git supplied the sources.
-* **Direct Lean check in a trusted workspace.** Run `lake build +ComparatorChallenges.TateDivisors.Solution:olean`, then [print the axioms of both theorems](docs/audit.md#check-the-solution-directly-in-a-trusted-workspace). Expect only `propext`, `Classical.choice` and `Quot.sound`.
+* **Independent comparison.** Follow the [Comparator instructions for `main.json`](ComparatorChallenges/README.md#run-comparator-on-linux) before building the solution in that checkout.
+* **Direct Lean check in a trusted workspace.** Run `lake build +ComparatorChallenges.TateDivisors.Solution:olean`, then [print both axiom lists](docs/audit.md#check-the-solution-directly-in-a-trusted-workspace). Expect only `propext`, `Classical.choice` and `Quot.sound`. Run `lake build` for the full Tate library.
 
-The statement reaches 92 OpenAI files. The full proof needs a large machine. One upstream module reached [114.65 GiB PSS](docs/pristine.md#reproduce-the-source-check). See [what was tested](docs/audit.md#test-of-these-instructions) and [the verification record](docs/checks.md).
+The challenge reaches 92 OpenAI files. The full proof needs a large machine. One upstream module reached [114.65 GiB PSS](docs/pristine.md#reproduce-the-source-check). See the [audit notes](docs/audit.md) for dependency details, [verification record](docs/checks.md) for completed checks and [optional workflow](#optional-memory-saving-workflow) for smaller machines.
 
 ## Where the mathematics comes from
 
@@ -61,7 +53,7 @@ The [guide](https://adamtopaz.github.io/tate-conjecture/) follows the proof from
 
 ## Audit the statement
 
-The proof passed with [all 3,277 imported OpenAI files unmodified](docs/pristine.md). The local patches are optional. The unmodified build and the default build gave identical exported types for all project and Comparator modules.
+The proof passed with [all 3,277 imported OpenAI files unmodified](docs/pristine.md). The local patches are optional. The unmodified build and the original memory-saving build gave identical exported types for all project and Comparator modules.
 
 Read the [Comparator challenge](ComparatorChallenges/TateDivisors/Challenge.lean) for a formulation with no complex embedding. It specifies the Galois action and the Kummer classes for every compatible system of primitive roots. The [audit guide](ComparatorChallenges/README.md) explains the imported definitions, the two configurations and the independent solution module.
 
@@ -84,7 +76,11 @@ Track work in issues. Use topic branches and submit pull requests with a precise
 
 ## Reproduce a check
 
-For an audit using the **original upstream proofs**, [check out OpenAI directly at `0a7d702`](docs/audit.md#get-the-original-sources) or use the [unmodified-source instructions with a targeted cache](docs/pristine.md#reproduce-the-source-check). Both put the sources under `.deps/lean` for Lake. Use a separate checkout for each method. The commands below use the default memory-saving patches.
+Use the [standard Lake instructions](#audit-the-proof) above for the default build.
+
+## Optional memory-saving workflow
+
+Use a **separate checkout** for this older workflow. Both Python scripts select [a separate Lake configuration](lakefile.staged.lean) with a local copy of the needed OpenAI files. Specify `lake -f lakefile.staged.lean` for subsequent Lake commands in that checkout.
 
 Use Python 3.10+ on Unix, Git and [elan](https://github.com/leanprover/elan). The Lean version is fixed in `lean-toolchain`. We use the same mathlib and transitive dependency revisions as the pinned OpenAI tree. The `OAI` link points at an unmodified checkout. Lake builds from verified copies under `.deps/lean`. A small set of [proof patches](patches/README.md) reduces the memory cost of checking upstream definitional equalities. Pass `--pristine` to both Python commands for the original proofs. The optional [lower-memory mode](patches/low-memory/README.md) adds five changes and includes instructions for comparing the exported Lean declarations with a reference build. Only imports reachable from the requested modules are built.
 
@@ -93,9 +89,9 @@ On Linux, from the repository root run
 ```sh
 python3 scripts/prepare.py --cache
 python3 scripts/build.py --trim-setup --jobs 4 --memory 160 --reserve-memory 24
-LEAN_NUM_THREADS=1 lake env lean -j1 scripts/Audit.lean
-LEAN_NUM_THREADS=1 lake env lean -j1 scripts/CheckStatements.lean
-LEAN_NUM_THREADS=1 lake env lean -j1 --run scripts/Replay.lean --audit-only
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 scripts/Audit.lean
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 scripts/CheckStatements.lean
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 --run scripts/Replay.lean --audit-only
 ```
 
 The first command prepares a sparse checkout in `.deps/math`, verifies source hashes and downloads the necessary mathlib cache. To reuse an existing checkout at the pinned commit, pass `--checkout /path/to/math` to `prepare.py`. Both commands accept a space-separated list of module names in place of the default `Tate`. The import scan is tailored to the pinned source and helps with cache selection. Lean checks the proofs.
@@ -104,4 +100,4 @@ The second command runs a monitored Lake build on Linux. The values shown assume
 
 The last three commands run fresh Lean processes. They check the axiom list, apply the theorems to expanded statements, and traverse declaration bodies. Omit `--audit-only` for a substantially more expensive [kernel replay](docs/checks.md).
 
-On other platforms with compatible dependencies, prepare the sources and run `LEAN_NUM_THREADS=1 lake build +Tate:olean` with appropriate resource controls.
+On other platforms with compatible dependencies, prepare the sources and run `LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean build +Tate:olean` with appropriate resource controls.

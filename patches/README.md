@@ -33,7 +33,7 @@ python3 scripts/build.py --trim-setup \
   OAI.NumberTheory.Transcendence.Deep.Absolute.PPProjective \
   OAI.NumberTheory.Transcendence.Deep.Frob.Op \
   OAI.NumberTheory.Transcendence.Geo.Deligne.MixedLog
-LEAN_NUM_THREADS=1 lake env lean -j1 -M4096 scripts/AuditPatches.lean
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 -M4096 scripts/AuditPatches.lean
 ```
 
 Several unmodified proofs exceeded our initial local memory budgets during kernel checking. This is a resource observation. It establishes no error in the original proofs.

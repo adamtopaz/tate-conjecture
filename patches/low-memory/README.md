@@ -23,13 +23,13 @@ python3 scripts/prepare.py --low-memory --cache Tate \
   ComparatorChallenges.TateDivisors.Challenge ComparatorChallenges.TateDivisors.Solution
 python3 scripts/build.py --low-memory --trim-setup --jobs 1 --memory 24 --reserve-memory 6 \
   Tate ComparatorChallenges.TateDivisors.Challenge ComparatorChallenges.TateDivisors.Solution
-LEAN_NUM_THREADS=1 lake env lean -j1 scripts/AuditPatches.lean
-LEAN_NUM_THREADS=1 lake env lean -j1 scripts/AuditLowMemory.lean
-LEAN_NUM_THREADS=1 lake env lean -j1 scripts/Audit.lean
-LEAN_NUM_THREADS=1 lake env lean -j1 scripts/CheckStatements.lean
-LEAN_NUM_THREADS=1 lake env lean -j1 scripts/CheckKummer.lean
-LEAN_NUM_THREADS=1 lake env lean -j1 --run scripts/Replay.lean --audit-only
-LEAN_NUM_THREADS=1 lake env lean -j1 --run scripts/Replay.lean --audit-only \
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 scripts/AuditPatches.lean
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 scripts/AuditLowMemory.lean
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 scripts/Audit.lean
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 scripts/CheckStatements.lean
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 scripts/CheckKummer.lean
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 --run scripts/Replay.lean --audit-only
+LEAN_NUM_THREADS=1 lake -f lakefile.staged.lean env lean -j1 --run scripts/Replay.lean --audit-only \
   ComparatorChallenges.TateDivisors.Solution TateDivisors.projective TateDivisors.quasiProjective
 ```
 

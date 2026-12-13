@@ -36,7 +36,7 @@ For the solution's identification of the formula, see the upstream [frame class]
 
 ## Run Comparator on Linux
 
-The format follows the [OpenAI examples](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges). Use Git, Python 3.10+, elan, Go 1.26+, a Linux kernel with Landlock and a working systemd user session for the command below. Start at the project root. Build the tools outside the project with the project's Lean toolchain.
+The format follows the [OpenAI examples](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges). Use Git, elan, Go 1.26+, a Linux kernel with Landlock and a working systemd user session for the command below. Start at the project root. Build the tools outside the project with the project's Lean toolchain.
 
 ```sh
 set -eu
@@ -56,13 +56,7 @@ mkdir "$tools/bin"
 export PATH="$tools/bin:$tools/comparator/.lake/build/bin:$tools/comparator/.lake/packages/lean4export/.lake/build/bin:$PATH"
 ```
 
-If you [checked out the original sources directly](../docs/audit.md#get-the-original-sources), skip the next block. Otherwise, prepare the pinned sources and mathlib cache. For just the statement, specify only the challenge module in the preparation command and stop after building it. To use completely unmodified upstream proofs, add `--pristine` to the preparation command. That option needs substantially more memory. See [build notes](../README.md#reproduce-a-check).
-
-```sh
-python3 scripts/prepare.py --cache \
-  ComparatorChallenges.TateDivisors.Challenge ComparatorChallenges.TateDivisors.Solution
-lake build ComparatorChallenges.TateDivisors.Challenge
-```
+With the committed Lake manifest, [obtain the pinned sources and check the statement](../docs/audit.md#get-the-original-sources). The default build uses OpenAI’s original Lean files.
 
 Use a **fresh, unprivileged environment** with trusted challenge sources, tools, dependencies, Lake configuration and caches. Review [Comparator's trust assumptions](https://github.com/leanprover/comparator/blob/d03acab154d269c06e60e4de7e4cc85deebff94b/README.md). For an adversarial check, never compile the proposed solution there before running Comparator. Use a separate machine or container without secrets and with sufficient memory and disk. The Python build monitor does not limit Comparator's child jobs. In particular, bound parallelism at the host level when rebuilding dependencies. Use the additional socket restriction recommended by Comparator.
 

@@ -25,7 +25,7 @@ The [public declaration check](../scripts/CheckInterfaces.lean) at [61ab662](htt
 
 ## Reproduce the source check
 
-Use a fresh checkout with the [prerequisites](../README.md#reproduce-a-check). On Linux, one possible sequence for a large host is
+For the current default build use [the Lake instructions](audit.md). To reproduce this earlier build, use a separate checkout with the [optional configuration](../README.md#optional-memory-saving-workflow). On Linux, one possible sequence for a large host is
 
 ```sh
 set -eu
@@ -33,12 +33,12 @@ set -- Tate ComparatorChallenges.TateDivisors.Challenge ComparatorChallenges.Tat
 python3 scripts/prepare.py --pristine --cache "$@"
 python3 scripts/build.py --pristine --trim-setup --jobs 1 --memory 220 --reserve-memory 24 "$@"
 export LEAN_NUM_THREADS=1
-lake env lean -j1 scripts/Audit.lean
-lake env lean -j1 scripts/CheckStatements.lean
-lake env lean -j1 scripts/CheckKummer.lean
-lake env lean -j1 -DautoImplicit=false scripts/CheckComparison.lean
-lake env lean -j1 --run scripts/Replay.lean --audit-only
-lake env lean -j1 --run scripts/Replay.lean --audit-only \
+lake -f lakefile.staged.lean env lean -j1 scripts/Audit.lean
+lake -f lakefile.staged.lean env lean -j1 scripts/CheckStatements.lean
+lake -f lakefile.staged.lean env lean -j1 scripts/CheckKummer.lean
+lake -f lakefile.staged.lean env lean -j1 -DautoImplicit=false scripts/CheckComparison.lean
+lake -f lakefile.staged.lean env lean -j1 --run scripts/Replay.lean --audit-only
+lake -f lakefile.staged.lean env lean -j1 --run scripts/Replay.lean --audit-only \
   ComparatorChallenges.TateDivisors.Solution TateDivisors.projective TateDivisors.quasiProjective
 ```
 
@@ -46,7 +46,7 @@ Pass `--pristine` at both preparation and build time. Adjust the limits to the m
 
 ## Identify the exact inputs
 
-After staging all three targets, the following fingerprint covers the relative paths and contents of the Lean sources, toolchain file, Lake configuration, challenge and solution files and both Comparator JSON files. It omits build outputs, package directories and scripts. The committed `lake-manifest.json` separately has SHA-256 `a0c6a2455748cb7de364c16716ff9744250ffb3c0692f203b924b32e34f38f0d`. Use a fresh source staging directory, since extra files also affect the digest.
+At the historical revisions listed above, after staging all three targets, the following fingerprint covers the relative paths and contents of the Lean sources, toolchain file, Lake configuration, challenge and solution files and both Comparator JSON files. It omits build outputs, package directories and scripts. The committed `lake-manifest.json` separately has SHA-256 `a0c6a2455748cb7de364c16716ff9744250ffb3c0692f203b924b32e34f38f0d`. Use a fresh source staging directory, since extra files also affect the digest.
 
 ```python
 from hashlib import sha256

@@ -8,40 +8,28 @@ Start with [the two theorem signatures](../ComparatorChallenges/TateDivisors/Cha
 
 ## Get the original sources
 
-Use a **fresh** checkout of the Tate project on Linux with [elan](https://github.com/leanprover/elan) and a Git version supporting `clone --revision` (tested with Git 2.54). Record the Tate revision being reviewed. Read the short [Lake file](../lakefile.lean) and [manifest](../lake-manifest.json) before running Lake. Use a clean, unprivileged environment and trusted dependencies.
+Use a **fresh** checkout of the Tate project on Linux with [elan](https://github.com/leanprover/elan) and Git. Record the Tate revision being reviewed. Inspect the short [Lake file](../lakefile.lean) and [manifest](../lake-manifest.json) before running Lake. Use a clean, unprivileged environment and trusted dependencies.
+
+Lake obtains `OAI` from the `lean` subdirectory of [openai/math](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean) at the commit below. Keep the committed manifest in place. The build does not require `lake update`. [OpenAI’s Lake configuration](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/lakefile.lean#L268-L323) runs Git commands and applies compatibility patches to other dependencies. The OpenAI Lean files used in the proof stay unchanged.
 
 ```sh
 set -eu
 git rev-parse HEAD
+export LEAN_NUM_THREADS=1
+lake exe cache get  # optional, if using the mathlib cache
+lake build +ComparatorChallenges.TateDivisors.Challenge:olean
 pin=0a7d702ba75db81ba09de7600adeefcd637588c1
-git clone --revision="$pin" --depth=1 --filter=blob:none --no-checkout \
-  https://github.com/openai/math.git .deps
-git -C .deps sparse-checkout set --cone \
-  lean/OAI/NumberTheory/Transcendence lean/OAI/NumberTheory/Approximation
-git -C .deps checkout --detach "$pin"
-test "$(git -C .deps rev-parse HEAD)" = "$pin"
-git -C .deps diff --exit-code HEAD -- lean/OAI
+test "$(git -C .lake/packages/OAI rev-parse HEAD)" = "$pin"
+git -C .lake/packages/OAI diff --exit-code HEAD -- lean/OAI
 ```
-
-[Lake](../lakefile.lean#L6-L9) takes mathlib from Git and reads `lean_lib OAI` directly from `.deps/lean`. In this checkout `.deps/lean` is the `lean/` directory of the **original OpenAI Git checkout**. You can examine every imported file there. Keep this checkout separate from the memory-saving workflow, whose preparation script writes to that same location.
-
-Why is OpenAI absent from `lake-manifest.json`? The [upstream Lake package](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/lakefile.lean#L11-L100) declares 35 direct dependencies and [prepares compatibility patches](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/lakefile.lean#L268-L323) for other projects. The imports needed here use mathlib and its dependencies. Configuring the source directory locally keeps those other packages and hooks out of this build. The OpenAI revision is pinned above and in [the preparation script](../scripts/prepare.py#L15-L19) for the alternative workflow. A bare clone of the Tate project needs one of these source setup steps.
 
 ## Check only the challenge
 
-The statement reaches 92 OpenAI files. The optional `lake exe cache get` fetches the mathlib cache, which can require substantial disk space. Omit it to compile those dependencies from source or if the dependencies are already built.
-
-```sh
-export LEAN_NUM_THREADS=1
-lake exe cache get
-lake build +ComparatorChallenges.TateDivisors.Challenge:olean
-```
-
-Expect two warnings for the placeholders. This checks only that the question makes sense to Lean.
+Stop after the commands above to check just the question. They compile 92 OpenAI modules. Expect two warnings for the placeholders. The package checkout and mathlib cache can require substantial disk space.
 
 ## Compare the solution with the challenge
 
-For independent review, run [the pinned Comparator tools](../ComparatorChallenges/README.md#run-comparator-on-linux) on `main.json` **before building the solution**. Use the tool installation and isolation instructions there. Skip the Python preparation step, since Git has already supplied the sources. The two files make the same declarations in separate environments. Never import both together.
+For independent review, run [the pinned Comparator tools](../ComparatorChallenges/README.md#run-comparator-on-linux) on `main.json` **before building the solution**. Use the tool installation and isolation instructions there. The two files make the same declarations in separate environments. Never import both together.
 
 This is a large check. One original upstream module reached [114.65 GiB PSS](pristine.md#reproduce-the-source-check) in a build here. Thread limits do not bound memory. Use host resource controls. The [verification record](checks.md) describes the runs performed.
 
@@ -57,11 +45,13 @@ import ComparatorChallenges.TateDivisors.Solution
 #print axioms TateDivisors.projective
 #print axioms TateDivisors.quasiProjective
 LEAN
-git -C .deps status --porcelain
+git -C .lake/packages/OAI status --porcelain -- lean/OAI
 ```
 
 Each theorem should report exactly `propext`, `Classical.choice` and `Quot.sound`. The final command should print nothing. The [input table](inputs.md) explains which upstream theorems enter the argument.
 
 ## Test of these instructions
 
-At [c43baa2](https://github.com/adamtopaz/tate-conjecture/tree/c43baa2376227778d00c45a0ae59fdc889823e0c), with the pinned mathlib dependencies cached, we used the Git commands above and an empty project build directory. The challenge compiled all 92 of its OpenAI dependencies and gave the two expected warnings. For the solution, we reused the remaining [verified original OpenAI artifacts](pristine.md#what-was-checked). Lake compiled the 48 required Tate modules and the solution. Both axiom lists matched and the OpenAI checkout stayed clean. This test checked the direct Lean route. See [the verification record](checks.md) for separate checks.
+With the pinned packages fetched in advance, we checked all 60 Git revisions and built the challenge through the ordinary Lake package. We also compiled the solution with `lake env lean` using previously verified Tate and unmodified OpenAI artifacts. Both axiom lists matched. The [body audit](checks.md) of the two solutions reached 238,656 declarations and only the three standard axioms. This test reused compiled dependencies.
+
+For the earlier check at [ffb406c](https://github.com/adamtopaz/tate-conjecture/tree/ffb406cdb762bff70fd830aff976f6fc55ad85d1#audit-the-proof) we checked out the same OpenAI sources directly under `.deps`. We built the challenge with its 92 dependencies, then reused the remaining [verified original OpenAI artifacts](pristine.md#what-was-checked) and rebuilt all 48 required Tate modules and the solution. The OpenAI checkout stayed clean. That revision also provides a smaller checkout if fetching the full package graph is impractical.

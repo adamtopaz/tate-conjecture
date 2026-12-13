@@ -93,7 +93,7 @@ def run(args):
     if args.trim_setup:
         trim_setup()
     check_limits(args, 0)
-    cmd = ["lake", "build", *[f"+{m}:olean" for m in args.modules]]
+    cmd = ["lake", "-f", "lakefile.staged.lean", "build", *[f"+{m}:olean" for m in args.modules]]
     proc = subprocess.Popen(cmd, cwd=ROOT, start_new_session=True)
     try:
         next_report = 0
