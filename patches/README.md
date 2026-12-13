@@ -1,6 +1,6 @@
 # Upstream proof patches
 
-The source is [OpenAI/math at 0a7d702](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence), distributed under [Apache 2.0](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/LICENSE). The changes below are local to the Tate project. They replace expensive conversions with explicit equalities. In `PPOmegaAction` two auxiliary statements spell out the same map using a transparent abbreviation. No comparison hypothesis is added. Each diff is named after the module it changes.
+The source is [OpenAI/math at 0a7d702](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence), distributed under [Apache 2.0](OpenAI-LICENSE.txt). The changes below are local to the Tate project. They replace expensive conversions with explicit equalities. In `PPOmegaAction` two auxiliary statements spell out the same map using a transparent abbreviation. No comparison hypothesis is added. Each diff is named after the module it changes.
 
 | Module and lemma | How the proof changes |
 | --- | --- |
