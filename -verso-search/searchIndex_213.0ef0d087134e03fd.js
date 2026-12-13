@@ -1,0 +1,1 @@
+window.docContents[213].resolve({"/Software-credits/#credits":{"contents":"This manual is built with Verso, distributed under the Apache License 2.0.\nIt includes the following open-source software.\n\n\n\n","context":"Tate for divisors","header":"Software credits","id":"/Software-credits/#credits"}});

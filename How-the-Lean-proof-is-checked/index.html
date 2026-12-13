@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script>
+      (function(){
+  const {protocol:proto, host:hostName, pathname:path, search:srch, hash:hsh} = window.location;
+  if (!(path.endsWith("/") || path.endsWith(".html"))) {
+    window.location.replace(`${proto}//${hostName}${path}/${srch}${hsh}`);
+  }
+})()</script>
+    <script>
+      // Enable TypeScript checking.
+// @ts-check
+
+// Applies a saved table-of-contents width before the first paint.
+//
+// This is a tiny inline counterpart to toc-resize.js: it runs in the page head so that
+// returning desktop readers do not see the default width flash to their saved width.
+// It only records the width in the --verso-toc-user-width custom property; the
+// stylesheet clamps it and ignores it on mobile, and toc-resize.js then takes over the
+// interactive resizing. Keep the storage key in sync with toc-resize.js.
+
+(function () {
+    try {
+        const saved = localStorage.getItem("verso-toc-width");
+        // Parse to a number (as toc-resize.js does) and write that back, so a stored
+        // value with stray whitespace becomes a valid length rather than `" 420 px"`.
+        const width = saved === null ? NaN : Number(saved);
+        if (Number.isFinite(width)) {
+            document.documentElement.style.setProperty("--verso-toc-user-width", `${width}px`);
+        }
+    } catch (_) {
+        // Leave the default width in place when local storage is unavailable.
+    }
+})();
+</script>
+    <base href="./../"><meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+    <title>How the Lean proof is checked</title><link rel="stylesheet" href="book.css">
+    <link rel="stylesheet" href="verso-vars.css">
+    
+    <script defer="defer" src="-verso-search/elasticlunr.min.js"></script>
+    <script defer="defer" src="-verso-search/fuzzysort.min.js"></script>
+    <script defer="defer" src="-verso-search/searchIndex.js"></script>
+    <script defer="defer" src="-verso-search/search-config.js"></script>
+    <script type="module" src="-verso-search/search-init.js"></script>
+    <link rel="stylesheet" href="-verso-search/search-box.css">
+    <link rel="stylesheet" href="-verso-search/search-page.css">
+    <link rel="stylesheet" href="-verso-search/search-highlight.css">
+    <link rel="stylesheet" href="-verso-search/domain-display.css">
+    <script src="-verso-search/search-highlight.js" defer="defer"></script>
+    <script src="toc-resize.js" defer="defer"></script>
+    <script src="-verso-data/katex/katex.js"></script>
+    <script src="-verso-data/katex/math.js"></script>
+    <link rel="stylesheet" href="-verso-data/katex/katex.css">
+    <link rel="stylesheet" href="guide.css">
+    <meta name="description" content="The Tate conjecture for divisor classes over finitely generated fields of characteristic zero, with an account of its formalization in Lean.">
+    </head>
+  <body>
+    <header>
+      <div class="header-logo-wrapper"></div>
+      <div class="header-title-wrapper">
+        <a href="" class="header-title"><h1>
+            Tate for divisors</h1>
+          </a></div>
+      </header>
+    <label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label><div class="with-toc">
+      <div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+      <nav id="toc">
+        <input type="checkbox" id="toggle-toc"><div class="first">
+          <a href="" class="toc-title"><h1>
+              Tate for divisors</h1>
+            </a><div class="split-tocs">
+            <div class="split-toc book">
+              <div class="title">
+                <label for="--verso-manual-toc-----bookRoot" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-----bookRoot" checked="checked"></label><span class="">Table of Contents</span></div>
+              <table><tr class="numbered"><td class="num">1.</td><td><a href="The-statements/#statement">The statements</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#projective">From Galois orbits to Hodge classes</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="Finite-extensions-and-the-ground-field/#descent">Finite extensions and the ground field</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="Extending-a-class-across-the-boundary/#boundary">Extending a class across the boundary</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="Integral-classes-and-torsion/#integral">Integral classes and torsion</a></td></tr><tr class="current numbered"><td class="num">6.</td><td><a href="How-the-Lean-proof-is-checked/#verification">How the Lean proof is checked</a></td></tr><tr class="unnumbered"><td class="num"><td><a href="Software-credits/#credits">Software credits</a></td></tr></table></div>
+            <div class="split-toc">
+              <div class="title">
+                <label for="--verso-manual-toc-verification" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-verification" checked="checked"></label><span class="number">6.</span> <span class="current"><a href="How-the-Lean-proof-is-checked/#verification">How the Lean proof is checked</a></span></div>
+              <table><tr class="numbered"><td class="num">6.1.</td><td><a href="How-the-Lean-proof-is-checked/#objects">Read the objects first</a></td></tr><tr class="numbered"><td class="num">6.2.</td><td><a href="How-the-Lean-proof-is-checked/#assembly">Supply the hypotheses</a></td></tr><tr class="numbered"><td class="num">6.3.</td><td><a href="How-the-Lean-proof-is-checked/#challenge">Audit the statement without a complex embedding</a></td></tr><tr class="numbered"><td class="num">6.4.</td><td><a href="How-the-Lean-proof-is-checked/#checks">Check the statements and the bodies</a></td></tr></table></div>
+            </div>
+          </div>
+        <div class="last"></div>
+        </nav>
+      <div class="toc-resize-handle"></div>
+      <main id="verification"><div class="content-wrapper">
+          <nav class="prev-next-buttons">
+            <a class="local-button active" href="Integral-classes-and-torsion/#integral" rel="prev" title="5. Integral classes and torsion"><span class="arrow">←</span><span class="where">5. Integral classes and torsion</span></a><a class="local-button active" href="Software-credits/#credits" rel="next" title="Software credits"><span class="where">Software credits</span><span class="arrow">→</span></a></nav>
+          <section>
+            <h1>
+              6. How the Lean proof is checked<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=verification" title="Permalink">🔗</a></span></h1>
+            <p>
+              The proof uses Lean 4.34.1 and mathlib together with <a href="https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean">OpenAI's mathematical library</a>.
+This chapter describes the statements, the supply of comparison proofs and the checks on the resulting terms.</p>
+            <section>
+              <h2 id="objects">
+                6.1. Read the objects first<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=objects" title="Permalink">🔗</a></span></h2>
+              <p>
+                <code>SchFT k</code> packages a separated scheme of finite type over the spectrum of <code class="math inline">k</code>.
+Smoothness and projectivity are hypotheses on its structure map.
+The scheme underlying <code>bar X L</code> is the fiber product with the spectrum of <code class="math inline">L</code>.
+The automorphism <code>act X L τ</code> fixes the projection to <code class="math inline">X</code> and covers the spectrum map of <code class="math inline">\tau</code>.
+Pullback acts on cohomology in the opposite direction, giving the left Galois action.</p>
+              <p>
+                At level <code class="math inline">n</code> the <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Deep/Et/Adic.lean#L594-L613">étale tower</a> uses the cohomology of the constant sheaf with coefficients <code class="math inline">\mathbf Z/\ell^n</code>.
+Its limit is <code>Et.cohomZ</code> and its rationalization is <code>Et.cohomQ</code>.
+The Tate twist is recorded in the action.
+The <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/Etale.lean#L93-L100">first Chern class</a> uses the negative Kummer boundary of the frame cocycle in the library's sign convention.
+At every level, the compatible root chosen by <code class="math inline">t</code> identifies the roots of unity with the constant coefficient group.</p>
+              <p>
+                The <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/NeronSeveri.lean#L28-L44">Néron–Severi group</a> is defined using differences of fibers of line bundles in connected algebraic families.
+In particular the definition of the source is independent of the cycle map.</p>
+              </section>
+            <section>
+              <h2 id="assembly">
+                6.2. Supply the hypotheses<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=assembly" title="Permalink">🔗</a></span></h2>
+              <p>
+                The projective reduction in <code>FieldTate</code> takes explicit inputs.
+The specialization theorem gives the inclusion for every embedding, together with the data needed to read the realization.
+Other inputs account for the two actions on the Tate line, comparison of filtrations, Artin comparison, analytic regularity, the laws for first Chern classes, analytic connectivity and algebraization.
+The open case also uses resolution, Poincaré duality, Betti Künneth and a comparison for the diagram of boundary strata, with the mixed theory supplying the Hodge comparison.
+Identification of the source uses the theorem about the kernel of the Picard class map.</p>
+              <p>
+                <code>Geometry</code> and <code>Specialization</code> assemble these inputs from the upstream proofs.
+The <a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/PeriodComparison.lean#L1427-L1432">period comparison file</a> includes more results than this argument needs.
+We instantiate the relevant assembly steps under local names so the closure of imports stays smaller.</p>
+              <p>
+                The final theorems in <code>Tate.Divisors</code> have no comparison assumptions.
+For example, the integral projective result identifies the source and fixes the normalization of the map.</p>
+              <pre>public theorem neronSeveri_integral :
+    ∃! e : ℤ_[ℓ] ⊗[ℤ] NS (bar X L) ≃ₗ[ℤ_[ℓ]] potentialZ X L ℓ,
+      ∀ M, (e (1 ⊗ₜ[ℤ] clNS (bar X L) M)).val = c1Z (bar X L) t ℓ M
+</pre><p>
+                In <code>Tate.Fixed</code> the corresponding equivalence on invariants has the following type.</p>
+              <pre>def fixedZ :
+    Representation.invariants (galoisNSBase X L ℤ_[ℓ]) ≃ₗ[ℤ_[ℓ]]
+      Representation.invariants (rhoTwZ X L ℓ)
+</pre><p>
+                The formula <code>fixedZ_apply</code> identifies its value with the value of the same cycle map on the underlying vector.
+This prevents an abstract isomorphism unrelated to Chern classes from substituting for the asserted map.</p>
+              </section>
+            <section>
+              <h2 id="challenge">
+                6.3. Audit the statement without a complex embedding<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=challenge" title="Permalink">🔗</a></span></h2>
+              <p>
+                The <a href="https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/ComparatorChallenges/TateDivisors/Challenge.lean">Comparator challenge</a> imports the geometry and étale cohomology it needs without importing the Tate proof.
+Look first at <code>Assertions</code>.
+It gives the Galois action on the fiber product, the positive cyclotomic twist, and the generators of each span.
+The two theorem holes ask for these assertions in the projective and quasi-projective cases.</p>
+              <p>
+                The formulation uses no embedding into <code class="math inline">\mathbf C</code>.
+It requires the existence of compatible primitive roots of orders <code class="math inline">\ell^n</code>.
+For <strong>every</strong> such system it asks for a unique class map with the specified Kummer components and the three span properties.
+The <a href="https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/ComparatorChallenges/TateDivisors/Solution.lean">solution</a> uses an embedding internally to produce one system.
+Two systems differ at level <code class="math inline">n</code> by a unit modulo <code class="math inline">\ell^n</code>.
+These units and their inverses are compatible as <code class="math inline">n</code> varies.
+They give an element of <code class="math inline">\mathbf Z_\ell^\times</code> and its inverse, so a change of coordinates rescales every generator by the same unit and preserves each span.</p>
+              <p>
+                The <a href="https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/scripts/CheckKummer.lean">tests on the projective line</a> give a concrete check.
+Before applying Tate, they compute a free rank-one module with trivial action after twisting.
+Applying the integral span statement gives, for each prime, one geometric line bundle whose Kummer class has order exactly <code class="math inline">\ell^n</code> for every <code class="math inline">n</code>, in every choice of primitive coordinates.</p>
+              </section>
+            <section>
+              <h2 id="checks">
+                6.4. Check the statements and the bodies<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=checks" title="Permalink">🔗</a></span></h2>
+              <p>
+                A deduction with a missing comparison input can have only the usual logical axioms.
+Three checks address different questions.</p>
+              <ul>
+                <li>
+                  <p>
+                    <code>CheckStatements.lean</code> imports the final results and applies them to expanded statements.
+  It checks the action by pullback multiplied by the cyclotomic character, the Kummer classes at finite level and the finite-extension formulation.</p>
+                  </li>
+                <li>
+                  <p>
+                    <code>Audit.lean</code> checks Lean's axiom dependencies for 135 declarations.
+  The permitted list contains <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
+                  </li>
+                <li>
+                  <p>
+                    <code>Replay.lean</code> reads declaration bodies, including private proofs, starting from the 34 results and maps in <code>Divisors</code> and <code>Fixed</code>.
+  It rejects missing, unsafe and partial dependencies and checks the axioms along the way.
+  With replay enabled, it also submits the dependency graph to Lean's kernel in an empty environment.</p>
+                  </li>
+                </ul>
+              <p>
+                The first completed build checked 3,277 OpenAI source files against the pinned revision and used ten reviewed changes in the build copy to reduce the cost of definitional equality checks.
+Two auxiliary statements use a transparent abbreviation to present the same map.
+The client examples and both axiom inspections passed.
+Inspection of the 34 roots reached 239,145 declarations and exactly the three listed axioms.</p>
+              <p>
+                Full replay uses the same kernel as Lean.
+The mathematical meanings of the definitions still require inspection, which is why we began with the schemes, actions and cycle classes.
+The scope is characteristic zero throughout.
+See the <a href="https://github.com/adamtopaz/tate-conjecture/blob/main/docs/checks.md">verification record</a> for the checks performed and the <a href="https://github.com/adamtopaz/tate-conjecture/blob/main/ComparatorChallenges/README.md">Comparator instructions</a> to compare the challenge with the solution.</p>
+              </section>
+            </section>
+          <nav class="prev-next-buttons">
+            <a class="local-button active" href="Integral-classes-and-torsion/#integral" rel="prev" title="5. Integral classes and torsion"><span class="arrow">←</span><span class="where">5. Integral classes and torsion</span></a><a class="local-button active" href="Software-credits/#credits" rel="next" title="Software credits"><span class="where">Software credits</span><span class="arrow">→</span></a></nav>
+          </div>
+        </main></div>
+    </body>
+  </html>
+

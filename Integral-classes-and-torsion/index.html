@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script>
+      (function(){
+  const {protocol:proto, host:hostName, pathname:path, search:srch, hash:hsh} = window.location;
+  if (!(path.endsWith("/") || path.endsWith(".html"))) {
+    window.location.replace(`${proto}//${hostName}${path}/${srch}${hsh}`);
+  }
+})()</script>
+    <script>
+      // Enable TypeScript checking.
+// @ts-check
+
+// Applies a saved table-of-contents width before the first paint.
+//
+// This is a tiny inline counterpart to toc-resize.js: it runs in the page head so that
+// returning desktop readers do not see the default width flash to their saved width.
+// It only records the width in the --verso-toc-user-width custom property; the
+// stylesheet clamps it and ignores it on mobile, and toc-resize.js then takes over the
+// interactive resizing. Keep the storage key in sync with toc-resize.js.
+
+(function () {
+    try {
+        const saved = localStorage.getItem("verso-toc-width");
+        // Parse to a number (as toc-resize.js does) and write that back, so a stored
+        // value with stray whitespace becomes a valid length rather than `" 420 px"`.
+        const width = saved === null ? NaN : Number(saved);
+        if (Number.isFinite(width)) {
+            document.documentElement.style.setProperty("--verso-toc-user-width", `${width}px`);
+        }
+    } catch (_) {
+        // Leave the default width in place when local storage is unavailable.
+    }
+})();
+</script>
+    <base href="./../"><meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+    <title>Integral classes and torsion</title><link rel="stylesheet" href="book.css">
+    <link rel="stylesheet" href="verso-vars.css">
+    
+    <script defer="defer" src="-verso-search/elasticlunr.min.js"></script>
+    <script defer="defer" src="-verso-search/fuzzysort.min.js"></script>
+    <script defer="defer" src="-verso-search/searchIndex.js"></script>
+    <script defer="defer" src="-verso-search/search-config.js"></script>
+    <script type="module" src="-verso-search/search-init.js"></script>
+    <link rel="stylesheet" href="-verso-search/search-box.css">
+    <link rel="stylesheet" href="-verso-search/search-page.css">
+    <link rel="stylesheet" href="-verso-search/search-highlight.css">
+    <link rel="stylesheet" href="-verso-search/domain-display.css">
+    <script src="-verso-search/search-highlight.js" defer="defer"></script>
+    <script src="toc-resize.js" defer="defer"></script>
+    <script src="-verso-data/katex/katex.js"></script>
+    <script src="-verso-data/katex/math.js"></script>
+    <link rel="stylesheet" href="-verso-data/katex/katex.css">
+    <link rel="stylesheet" href="guide.css">
+    <meta name="description" content="The Tate conjecture for divisor classes over finitely generated fields of characteristic zero, with an account of its formalization in Lean.">
+    </head>
+  <body>
+    <header>
+      <div class="header-logo-wrapper"></div>
+      <div class="header-title-wrapper">
+        <a href="" class="header-title"><h1>
+            Tate for divisors</h1>
+          </a></div>
+      </header>
+    <label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label><div class="with-toc">
+      <div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+      <nav id="toc">
+        <input type="checkbox" id="toggle-toc"><div class="first">
+          <a href="" class="toc-title"><h1>
+              Tate for divisors</h1>
+            </a><div class="split-tocs">
+            <div class="split-toc book">
+              <div class="title">
+                <label for="--verso-manual-toc-----bookRoot" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-----bookRoot" checked="checked"></label><span class="">Table of Contents</span></div>
+              <table><tr class="numbered"><td class="num">1.</td><td><a href="The-statements/#statement">The statements</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#projective">From Galois orbits to Hodge classes</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="Finite-extensions-and-the-ground-field/#descent">Finite extensions and the ground field</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="Extending-a-class-across-the-boundary/#boundary">Extending a class across the boundary</a></td></tr><tr class="current numbered"><td class="num">5.</td><td><a href="Integral-classes-and-torsion/#integral">Integral classes and torsion</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="How-the-Lean-proof-is-checked/#verification">How the Lean proof is checked</a></td></tr><tr class="unnumbered"><td class="num"><td><a href="Software-credits/#credits">Software credits</a></td></tr></table></div>
+            <div class="split-toc">
+              <div class="title">
+                <label for="--verso-manual-toc-integral" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-integral" checked="checked"></label><span class="number">5.</span> <span class="current"><a href="Integral-classes-and-torsion/#integral">Integral classes and torsion</a></span></div>
+              <table><tr class="numbered"><td class="num">5.1.</td><td><a href="Integral-classes-and-torsion/#division">Divide a Chern class</a></td></tr><tr class="numbered"><td class="num">5.2.</td><td><a href="Integral-classes-and-torsion/#reflect">Reflect membership back to integral cohomology</a></td></tr><tr class="numbered"><td class="num">5.3.</td><td><a href="Integral-classes-and-torsion/#source">Identify the source</a></td></tr></table></div>
+            </div>
+          </div>
+        <div class="last"></div>
+        </nav>
+      <div class="toc-resize-handle"></div>
+      <main id="integral"><div class="content-wrapper">
+          <nav class="prev-next-buttons">
+            <a class="local-button active" href="Extending-a-class-across-the-boundary/#boundary" rel="prev" title="4. Extending a class across the boundary"><span class="arrow">←</span><span class="where">4. Extending a class across the boundary</span></a><a class="local-button active" href="How-the-Lean-proof-is-checked/#verification" rel="next" title="6. How the Lean proof is checked"><span class="where">6. How the Lean proof is checked</span><span class="arrow">→</span></a></nav>
+          <section>
+            <h1>
+              5. Integral classes and torsion<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=integral" title="Permalink">🔗</a></span></h1>
+            <p>
+              Rationalization can erase an entire cohomology class.
+We want a membership test that is still valid in the presence of this torsion.
+The test works because the <strong>quotient by divisor classes</strong> is torsion-free.</p>
+            <section>
+              <h2 id="division">
+                5.1. Divide a Chern class<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=division" title="Permalink">🔗</a></span></h2>
+              <p>
+                Let <code class="math inline">B=H^2_B(Y_t,\mathbf Z)</code> be integral Betti cohomology.
+Let <code class="math inline">P\subseteq B</code> be the subgroup generated by first Chern classes.
+Products and duals of line bundles give addition and negation, so every member of <code class="math inline">P</code> is a single Chern class.</p>
+              <p>
+                Suppose <code class="math inline">nx=c_1(M)</code> for <code class="math inline">x\in B</code> and <code class="math inline">n&gt;0</code>.
+Reduction modulo <code class="math inline">n</code> gives zero.
+By Artin comparison and the Kummer sequence the bundle <code class="math inline">M</code> has an <code class="math inline">n</code>-th root <code class="math inline">N</code>.
+This only gives
+<code class="math display">n\bigl(x-c_1(N)\bigr)=0.</code>
+The difference may be nonzero.
+The Bockstein map for reduction modulo <code class="math inline">n</code> hits exactly the <code class="math inline">n</code>-torsion of <code class="math inline">B</code>.
+Comparison with Kummer theory realizes the difference as the class of an <code class="math inline">n</code>-torsion line bundle <code class="math inline">D</code>.
+Then <code class="math inline">N\otimes D</code> has Chern class exactly <code class="math inline">x</code>.</p>
+              <p>
+                The upstream lemma <code>c1_division</code> includes this correction.
+The proof of <code>saturated_c1</code> uses it to show <code class="math inline">nx\in P\Rightarrow x\in P</code>.
+Taking <code class="math inline">M</code> trivial already shows that all torsion in <code class="math inline">B</code> lies in <code class="math inline">P</code>.</p>
+              </section>
+            <section>
+              <h2 id="reflect">
+                5.2. Reflect membership back to integral cohomology<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=reflect" title="Permalink">🔗</a></span></h2>
+              <p>
+                The quotient <code class="math inline">B/P</code> is torsion-free and hence flat over <code class="math inline">\mathbf Z</code>.
+Tensoring with it preserves the injection <code class="math inline">\mathbf Z_\ell\hookrightarrow\mathbf Q_\ell</code>.
+We get an injection
+<code class="math display">\mathbf Z_\ell\otimes_{\mathbf Z}(B/P)\ \hookrightarrow\ \mathbf Q_\ell\otimes_{\mathbf Z}(B/P).</code>
+By right exactness, a class maps to zero on either side exactly when its representative belongs to the corresponding extended span.
+Integral Artin comparison carries this statement to the compatible systems of Kummer classes.
+Thus for every integral class <code class="math inline">u</code>,
+<code class="math display">u_{\mathbf Q_\ell}\in\langle c_1(M)\rangle_{\mathbf Q_\ell}\ \Longrightarrow\
+u\in\langle c_1(M)\rangle_{\mathbf Z_\ell}.</code></p>
+              <p>
+                A finite orbit remains finite under rationalization.
+Apply rational Tate and the membership test to obtain the integral inclusion.
+For the converse use the projective maps defining very ample bundles, just as in the rational case.
+This proves integral geometric Tate for smooth quasi-projective schemes.</p>
+              </section>
+            <section>
+              <h2 id="source">
+                5.3. Identify the source<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=source" title="Permalink">🔗</a></span></h2>
+              <p>
+                The kernel of the integral Betti first Chern class on <code class="math inline">\operatorname{Pic}(Y)</code> is its maximal divisible subgroup.
+Write <code class="math inline">\operatorname{PicQ}(Y)</code> for the quotient.
+Despite the letter Q in this name, the quotient is an integral group.
+For smooth projective schemes this kernel is the subgroup of algebraically trivial bundles, giving <code class="math inline">\operatorname{NS}(Y)</code>.</p>
+              <p>
+                Both coefficient rings <code class="math inline">R</code> are flat over <code class="math inline">\mathbf Z</code>, so the induced injection of the quotient into <code class="math inline">B</code> remains injective after tensoring with <code class="math inline">R</code>.
+Under Artin comparison the image of this injection is exactly the finite-orbit submodule of <code class="math inline">H_R</code>.
+The isomorphism is uniquely determined by <code class="math inline">1\otimes[M]\mapsto c_1(M)</code> because every class in the quotient has a line bundle representative.</p>
+              <p>
+                For projective <code class="math inline">X</code>, pullback acts on <code class="math inline">\operatorname{NS}(Y)</code> and the cycle isomorphism is equivariant.
+A fixed vector automatically has finite orbit, so taking fixed elements gives
+<code class="math display">\bigl(R\otimes_{\mathbf Z}\operatorname{NS}(Y)\bigr)^G\ \simeq\ H_R^G.</code>
+Here both <code class="math inline">\mathbf Q_\ell</code> and <code class="math inline">\mathbf Z_\ell</code> work.
+Taking fixed elements of an equivariant isomorphism requires no division.</p>
+              </section>
+            </section>
+          <nav class="prev-next-buttons">
+            <a class="local-button active" href="Extending-a-class-across-the-boundary/#boundary" rel="prev" title="4. Extending a class across the boundary"><span class="arrow">←</span><span class="where">4. Extending a class across the boundary</span></a><a class="local-button active" href="How-the-Lean-proof-is-checked/#verification" rel="next" title="6. How the Lean proof is checked"><span class="where">6. How the Lean proof is checked</span><span class="arrow">→</span></a></nav>
+          </div>
+        </main></div>
+    </body>
+  </html>
+

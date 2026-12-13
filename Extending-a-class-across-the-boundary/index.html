@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script>
+      (function(){
+  const {protocol:proto, host:hostName, pathname:path, search:srch, hash:hsh} = window.location;
+  if (!(path.endsWith("/") || path.endsWith(".html"))) {
+    window.location.replace(`${proto}//${hostName}${path}/${srch}${hsh}`);
+  }
+})()</script>
+    <script>
+      // Enable TypeScript checking.
+// @ts-check
+
+// Applies a saved table-of-contents width before the first paint.
+//
+// This is a tiny inline counterpart to toc-resize.js: it runs in the page head so that
+// returning desktop readers do not see the default width flash to their saved width.
+// It only records the width in the --verso-toc-user-width custom property; the
+// stylesheet clamps it and ignores it on mobile, and toc-resize.js then takes over the
+// interactive resizing. Keep the storage key in sync with toc-resize.js.
+
+(function () {
+    try {
+        const saved = localStorage.getItem("verso-toc-width");
+        // Parse to a number (as toc-resize.js does) and write that back, so a stored
+        // value with stray whitespace becomes a valid length rather than `" 420 px"`.
+        const width = saved === null ? NaN : Number(saved);
+        if (Number.isFinite(width)) {
+            document.documentElement.style.setProperty("--verso-toc-user-width", `${width}px`);
+        }
+    } catch (_) {
+        // Leave the default width in place when local storage is unavailable.
+    }
+})();
+</script>
+    <base href="./../"><meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+    <title>Extending a class across the boundary</title><link rel="stylesheet" href="book.css">
+    <link rel="stylesheet" href="verso-vars.css">
+    
+    <script defer="defer" src="-verso-search/elasticlunr.min.js"></script>
+    <script defer="defer" src="-verso-search/fuzzysort.min.js"></script>
+    <script defer="defer" src="-verso-search/searchIndex.js"></script>
+    <script defer="defer" src="-verso-search/search-config.js"></script>
+    <script type="module" src="-verso-search/search-init.js"></script>
+    <link rel="stylesheet" href="-verso-search/search-box.css">
+    <link rel="stylesheet" href="-verso-search/search-page.css">
+    <link rel="stylesheet" href="-verso-search/search-highlight.css">
+    <link rel="stylesheet" href="-verso-search/domain-display.css">
+    <script src="-verso-search/search-highlight.js" defer="defer"></script>
+    <script src="toc-resize.js" defer="defer"></script>
+    <script src="-verso-data/katex/katex.js"></script>
+    <script src="-verso-data/katex/math.js"></script>
+    <link rel="stylesheet" href="-verso-data/katex/katex.css">
+    <link rel="stylesheet" href="guide.css">
+    <meta name="description" content="The Tate conjecture for divisor classes over finitely generated fields of characteristic zero, with an account of its formalization in Lean.">
+    </head>
+  <body>
+    <header>
+      <div class="header-logo-wrapper"></div>
+      <div class="header-title-wrapper">
+        <a href="" class="header-title"><h1>
+            Tate for divisors</h1>
+          </a></div>
+      </header>
+    <label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label><div class="with-toc">
+      <div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+      <nav id="toc">
+        <input type="checkbox" id="toggle-toc"><div class="first">
+          <a href="" class="toc-title"><h1>
+              Tate for divisors</h1>
+            </a><div class="split-tocs">
+            <div class="split-toc book">
+              <div class="title">
+                <label for="--verso-manual-toc-----bookRoot" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-----bookRoot" checked="checked"></label><span class="">Table of Contents</span></div>
+              <table><tr class="numbered"><td class="num">1.</td><td><a href="The-statements/#statement">The statements</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#projective">From Galois orbits to Hodge classes</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="Finite-extensions-and-the-ground-field/#descent">Finite extensions and the ground field</a></td></tr><tr class="current numbered"><td class="num">4.</td><td><a href="Extending-a-class-across-the-boundary/#boundary">Extending a class across the boundary</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="Integral-classes-and-torsion/#integral">Integral classes and torsion</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="How-the-Lean-proof-is-checked/#verification">How the Lean proof is checked</a></td></tr><tr class="unnumbered"><td class="num"><td><a href="Software-credits/#credits">Software credits</a></td></tr></table></div>
+            <div class="split-toc">
+              <div class="title">
+                <label for="--verso-manual-toc-boundary" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-boundary" checked="checked"></label><span class="number">4.</span> <span class="current"><a href="Extending-a-class-across-the-boundary/#boundary">Extending a class across the boundary</a></span></div>
+              <table><tr class="numbered"><td class="num">4.1.</td><td><a href="Extending-a-class-across-the-boundary/#pair">Dualize the extension problem</a></td></tr><tr class="numbered"><td class="num">4.2.</td><td><a href="Extending-a-class-across-the-boundary/#weights">Account for every boundary stratum</a></td></tr><tr class="numbered"><td class="num">4.3.</td><td><a href="Extending-a-class-across-the-boundary/#lift">Choose a finite-orbit extension</a></td></tr></table></div>
+            </div>
+          </div>
+        <div class="last"></div>
+        </nav>
+      <div class="toc-resize-handle"></div>
+      <main id="boundary"><div class="content-wrapper">
+          <nav class="prev-next-buttons">
+            <a class="local-button active" href="Finite-extensions-and-the-ground-field/#descent" rel="prev" title="3. Finite extensions and the ground field"><span class="arrow">←</span><span class="where">3. Finite extensions and the ground field</span></a><a class="local-button active" href="Integral-classes-and-torsion/#integral" rel="next" title="5. Integral classes and torsion"><span class="where">5. Integral classes and torsion</span><span class="arrow">→</span></a></nav>
+          <section>
+            <h1>
+              4. Extending a class across the boundary<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=boundary" title="Permalink">🔗</a></span></h1>
+            <p>
+              Let <code class="math inline">j:U\hookrightarrow X</code> be an open immersion into a smooth quasi-projective scheme.
+Use rational <code class="math inline">\ell</code>-adic coefficients in this chapter.
+The image theorem says that every finite-orbit class on <code class="math inline">U</code> extends to <code class="math inline">X</code>.
+In particular, take <code class="math inline">X</code> to be a smooth projective compactification.
+To apply projective Tate one must also choose the extension with <strong>finite orbit</strong>.
+These are two separate steps.</p>
+            <section>
+              <h2 id="pair">
+                4.1. Dualize the extension problem<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=pair" title="Permalink">🔗</a></span></h2>
+              <p>
+                Start with a smooth projective <code class="math inline">X</code> of pure dimension <code class="math inline">d</code> and a simple normal crossings boundary <code class="math inline">D=X\setminus U</code>.
+Write <code class="math inline">a=d-1</code> and <code class="math inline">n=2a</code>.
+After comparison and extension of scalars we can test membership in the image on complex Betti cohomology.
+The resulting vector <code class="math inline">x</code> on <code class="math inline">U</code> is fixed under the twisted action of a finite-index subgroup <code class="math inline">H</code> of the complex automorphisms fixing the embedded ground field.</p>
+              <p>
+                Poincaré duality turns <code class="math inline">x</code> into a functional on
+<code class="math display">H^n_c(U,\mathbf C)(a)=H^n(X,D;\mathbf C)(a).</code>
+The functional is <code class="math inline">H</code>-invariant.
+Indeed, the twists add up to <code class="math inline">d</code>, cancelling the character by which the top-degree pairing scales.
+Functoriality makes restriction adjoint to the map
+<code class="math display">H^n(X,D;\mathbf C)(a)\longrightarrow H^n(X,\mathbf C)(a).</code>
+The functionals coming from <code class="math inline">X</code> are exactly those that vanish on the kernel <code class="math inline">K</code> of this map.
+This is the argument in <code>Annihilator</code>.</p>
+              </section>
+            <section>
+              <h2 id="weights">
+                4.2. Account for every boundary stratum<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=weights" title="Permalink">🔗</a></span></h2>
+              <p>
+                Use the diagram of intersections of the boundary components to compute the relative group.
+The empty intersection is the ambient variety.
+Removing that vertex and shifting gives a complex whose cohomology maps onto <code class="math inline">K</code>.
+An intersection of <code class="math inline">m\ge 1</code> components contributes in ordinary cohomological degree <code class="math inline">n-m</code>.
+It is smooth and projective.
+Its weight after the twist is
+<code class="math display">(n-m)-2a=-m.</code></p>
+              <p>
+                In particular the weight is never zero.
+By purity the Mumford–Tate group on the stratum contains a scalar acting as <code class="math inline">2^{-m}</code>.
+Specialization places this scalar in connected monodromy, which survives passage to the finite-index subgroup.
+A coset modulo a stable subspace is fixed by a Zariski closed condition on the acting group.
+If the coset is fixed by <code class="math inline">H</code>, it is therefore fixed by <code class="math inline">2^{-m}</code> and so is zero.</p>
+              <p>
+                Why test cosets?
+Taking a quotient can create fixed vectors.
+Instead use the property that <strong>every</strong> quotient by a stable subspace has no nonzero fixed vector.
+It passes to subquotients and extensions.
+For example, given <code class="math inline">A\to B\to C</code> exact at <code class="math inline">B</code>, a fixed coset modulo <code class="math inline">T\subset B</code> maps to a fixed coset in <code class="math inline">C/\operatorname{im}T</code>.
+If that coset vanishes, subtract a representative in <code class="math inline">T</code> to lift the class from <code class="math inline">A</code>.
+Its lift is fixed modulo the inverse image of <code class="math inline">T</code> and vanishes there by the same property for <code class="math inline">A</code>.</p>
+              <p>
+                Induction over the diagram now gives the property for <code class="math inline">K</code>.
+A nonzero invariant functional on <code class="math inline">K</code> would give a trivial one-dimensional quotient, a contradiction.
+This proves extension without splitting any boundary filtration.
+The modules <code>Cube</code>, <code>Peel</code> and <code>PureWeight</code> carry out the calculation.</p>
+              </section>
+            <section>
+              <h2 id="lift">
+                4.3. Choose a finite-orbit extension<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=lift" title="Permalink">🔗</a></span></h2>
+              <p>
+                First decompose the ambient scheme into open and closed pieces of constant dimension.
+Choose a smooth projective compactification of each piece.
+Resolve the boundary of the open subscheme in this compactification, leaving the open subscheme unchanged.
+The resulting proper modification between smooth projective schemes preserves the image of restriction to the open subscheme.
+In the direction we need, <code>Dimension</code> uses <code>range_pullH_an_le_of_modification</code> to bring the lift back to the original compactification.
+To return to <code class="math inline">\mathbf Q_\ell</code>, project to the cokernel of restriction and use injectivity under extension of scalars.</p>
+              <p>
+                For a smooth projective compactification, the specialization theorem also supplies semisimplicity of twisted degree-two cohomology over <code class="math inline">\mathbf Q_\ell</code>.
+Choose a Galois-stable complement of the kernel of restriction.
+Each class in the image has a unique lift to this complement, and the lifting map is equivariant.
+It therefore takes finite orbits to finite orbits.
+Apply projective Tate to the lift and restrict its line bundles to <code class="math inline">U</code>.</p>
+              <p>
+                This proves the geometric result for smooth quasi-projective schemes.
+The argument uses specialization on projective pieces only.
+The same norm argument as before gives the rational arithmetic result.</p>
+              </section>
+            </section>
+          <nav class="prev-next-buttons">
+            <a class="local-button active" href="Finite-extensions-and-the-ground-field/#descent" rel="prev" title="3. Finite extensions and the ground field"><span class="arrow">←</span><span class="where">3. Finite extensions and the ground field</span></a><a class="local-button active" href="Integral-classes-and-torsion/#integral" rel="next" title="5. Integral classes and torsion"><span class="where">5. Integral classes and torsion</span><span class="arrow">→</span></a></nav>
+          </div>
+        </main></div>
+    </body>
+  </html>
+

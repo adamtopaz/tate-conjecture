@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script>
+      (function(){
+  const {protocol:proto, host:hostName, pathname:path, search:srch, hash:hsh} = window.location;
+  if (!(path.endsWith("/") || path.endsWith(".html"))) {
+    window.location.replace(`${proto}//${hostName}${path}/${srch}${hsh}`);
+  }
+})()</script>
+    <script>
+      // Enable TypeScript checking.
+// @ts-check
+
+// Applies a saved table-of-contents width before the first paint.
+//
+// This is a tiny inline counterpart to toc-resize.js: it runs in the page head so that
+// returning desktop readers do not see the default width flash to their saved width.
+// It only records the width in the --verso-toc-user-width custom property; the
+// stylesheet clamps it and ignores it on mobile, and toc-resize.js then takes over the
+// interactive resizing. Keep the storage key in sync with toc-resize.js.
+
+(function () {
+    try {
+        const saved = localStorage.getItem("verso-toc-width");
+        // Parse to a number (as toc-resize.js does) and write that back, so a stored
+        // value with stray whitespace becomes a valid length rather than `" 420 px"`.
+        const width = saved === null ? NaN : Number(saved);
+        if (Number.isFinite(width)) {
+            document.documentElement.style.setProperty("--verso-toc-user-width", `${width}px`);
+        }
+    } catch (_) {
+        // Leave the default width in place when local storage is unavailable.
+    }
+})();
+</script>
+    <base href="./"><meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+    <title>Tate for divisors</title><link rel="stylesheet" href="book.css">
+    <link rel="stylesheet" href="verso-vars.css">
+    
+    <script defer="defer" src="-verso-search/elasticlunr.min.js"></script>
+    <script defer="defer" src="-verso-search/fuzzysort.min.js"></script>
+    <script defer="defer" src="-verso-search/searchIndex.js"></script>
+    <script defer="defer" src="-verso-search/search-config.js"></script>
+    <script type="module" src="-verso-search/search-init.js"></script>
+    <link rel="stylesheet" href="-verso-search/search-box.css">
+    <link rel="stylesheet" href="-verso-search/search-page.css">
+    <link rel="stylesheet" href="-verso-search/search-highlight.css">
+    <link rel="stylesheet" href="-verso-search/domain-display.css">
+    <script src="-verso-search/search-highlight.js" defer="defer"></script>
+    <script src="toc-resize.js" defer="defer"></script>
+    <script src="-verso-data/katex/katex.js"></script>
+    <script src="-verso-data/katex/math.js"></script>
+    <link rel="stylesheet" href="-verso-data/katex/katex.css">
+    <link rel="stylesheet" href="guide.css">
+    <meta name="description" content="The Tate conjecture for divisor classes over finitely generated fields of characteristic zero, with an account of its formalization in Lean.">
+    </head>
+  <body>
+    <header>
+      <div class="header-logo-wrapper"></div>
+      <div class="header-title-wrapper">
+        <a href="" class="header-title"><h1>
+            Tate for divisors</h1>
+          </a></div>
+      </header>
+    <label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label><div class="with-toc">
+      <div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+      <nav id="toc">
+        <input type="checkbox" id="toggle-toc"><div class="first">
+          <a href="" class="toc-title"><h1>
+              Tate for divisors</h1>
+            </a><div class="split-tocs">
+            <div class="split-toc book">
+              <div class="title">
+                <label for="--verso-manual-toc-----bookRoot" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-----bookRoot" checked="checked"></label><span class="">Table of Contents</span></div>
+              <table><tr class="numbered"><td class="num">1.</td><td><a href="The-statements/#statement">The statements</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#projective">From Galois orbits to Hodge classes</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="Finite-extensions-and-the-ground-field/#descent">Finite extensions and the ground field</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="Extending-a-class-across-the-boundary/#boundary">Extending a class across the boundary</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="Integral-classes-and-torsion/#integral">Integral classes and torsion</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="How-the-Lean-proof-is-checked/#verification">How the Lean proof is checked</a></td></tr><tr class="unnumbered"><td class="num"><td><a href="Software-credits/#credits">Software credits</a></td></tr></table></div>
+            </div>
+          </div>
+        <div class="last"></div>
+        </nav>
+      <div class="toc-resize-handle"></div>
+      <main id="Tate-for-divisors"><div class="content-wrapper">
+          <nav class="prev-next-buttons">
+            <div></div>
+            <a class="local-button active" href="The-statements/#statement" rel="next" title="1. The statements"><span class="where">1. The statements</span><span class="arrow">→</span></a></nav>
+          <section>
+            <div class="titlepage">
+              <h1>
+                 Tate for divisors<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=Tate-for-divisors" title="Permalink">🔗</a></span></h1>
+              <div class="authors"></div>
+              <p>
+                Start with a smooth projective variety over a number field and a line bundle on its geometric fiber.
+The first Chern class of that bundle has only finitely many Galois conjugates.
+The Tate conjecture for divisors asks for a converse.
+If a cohomology class has only finitely many conjugates, can one write it as a linear combination of first Chern classes?</p>
+              <p>
+                This guide follows the proof in characteristic zero from a Galois orbit to a Hodge class and back to a line bundle.
+Along the way we explain which part of the period comparison is needed, why the argument works at every prime, and how to keep torsion when passing to integral coefficients.</p>
+              <p>
+                This is a working account of a Lean formalization developed with AI agents.
+Read the <a href="https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/Tate/Divisors.lean">Lean statements</a> alongside the exposition, or start with the <a href="https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/ComparatorChallenges/TateDivisors/Challenge.lean">standalone challenge</a>.
+The final chapter explains the scope and limits of the checks.
+The <a href="https://github.com/adamtopaz/tate-conjecture">project repository</a> tracks further work.</p>
+              </div>
+            <section>
+              <h2>
+                Contents</h2>
+              <ol class="section-toc">
+                <li>
+                  <a href="The-statements/#statement"><span class="number">1.</span> The statements</a></li>
+                <li>
+                  <a href="From-Galois-orbits-to-Hodge-classes/#projective"><span class="number">2.</span> From Galois orbits to Hodge classes</a></li>
+                <li>
+                  <a href="Finite-extensions-and-the-ground-field/#descent"><span class="number">3.</span> Finite extensions and the ground field</a></li>
+                <li>
+                  <a href="Extending-a-class-across-the-boundary/#boundary"><span class="number">4.</span> Extending a class across the boundary</a></li>
+                <li>
+                  <a href="Integral-classes-and-torsion/#integral"><span class="number">5.</span> Integral classes and torsion</a></li>
+                <li>
+                  <a href="How-the-Lean-proof-is-checked/#verification"><span class="number">6.</span> How the Lean proof is checked</a></li>
+                <li>
+                  <a href="Software-credits/#credits"><span class="unnumbered"></span>Software credits</a></li>
+                </ol>
+              </section>
+            </section>
+          <nav class="prev-next-buttons">
+            <div></div>
+            <a class="local-button active" href="The-statements/#statement" rel="next" title="1. The statements"><span class="where">1. The statements</span><span class="arrow">→</span></a></nav>
+          </div>
+        </main></div>
+    </body>
+  </html>
+

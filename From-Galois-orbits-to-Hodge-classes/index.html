@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script>
+      (function(){
+  const {protocol:proto, host:hostName, pathname:path, search:srch, hash:hsh} = window.location;
+  if (!(path.endsWith("/") || path.endsWith(".html"))) {
+    window.location.replace(`${proto}//${hostName}${path}/${srch}${hsh}`);
+  }
+})()</script>
+    <script>
+      // Enable TypeScript checking.
+// @ts-check
+
+// Applies a saved table-of-contents width before the first paint.
+//
+// This is a tiny inline counterpart to toc-resize.js: it runs in the page head so that
+// returning desktop readers do not see the default width flash to their saved width.
+// It only records the width in the --verso-toc-user-width custom property; the
+// stylesheet clamps it and ignores it on mobile, and toc-resize.js then takes over the
+// interactive resizing. Keep the storage key in sync with toc-resize.js.
+
+(function () {
+    try {
+        const saved = localStorage.getItem("verso-toc-width");
+        // Parse to a number (as toc-resize.js does) and write that back, so a stored
+        // value with stray whitespace becomes a valid length rather than `" 420 px"`.
+        const width = saved === null ? NaN : Number(saved);
+        if (Number.isFinite(width)) {
+            document.documentElement.style.setProperty("--verso-toc-user-width", `${width}px`);
+        }
+    } catch (_) {
+        // Leave the default width in place when local storage is unavailable.
+    }
+})();
+</script>
+    <base href="./../"><meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+    <title>From Galois orbits to Hodge classes</title><link rel="stylesheet" href="book.css">
+    <link rel="stylesheet" href="verso-vars.css">
+    
+    <script defer="defer" src="-verso-search/elasticlunr.min.js"></script>
+    <script defer="defer" src="-verso-search/fuzzysort.min.js"></script>
+    <script defer="defer" src="-verso-search/searchIndex.js"></script>
+    <script defer="defer" src="-verso-search/search-config.js"></script>
+    <script type="module" src="-verso-search/search-init.js"></script>
+    <link rel="stylesheet" href="-verso-search/search-box.css">
+    <link rel="stylesheet" href="-verso-search/search-page.css">
+    <link rel="stylesheet" href="-verso-search/search-highlight.css">
+    <link rel="stylesheet" href="-verso-search/domain-display.css">
+    <script src="-verso-search/search-highlight.js" defer="defer"></script>
+    <script src="toc-resize.js" defer="defer"></script>
+    <script src="-verso-data/katex/katex.js"></script>
+    <script src="-verso-data/katex/math.js"></script>
+    <link rel="stylesheet" href="-verso-data/katex/katex.css">
+    <link rel="stylesheet" href="guide.css">
+    <meta name="description" content="The Tate conjecture for divisor classes over finitely generated fields of characteristic zero, with an account of its formalization in Lean.">
+    </head>
+  <body>
+    <header>
+      <div class="header-logo-wrapper"></div>
+      <div class="header-title-wrapper">
+        <a href="" class="header-title"><h1>
+            Tate for divisors</h1>
+          </a></div>
+      </header>
+    <label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label><div class="with-toc">
+      <div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+      <nav id="toc">
+        <input type="checkbox" id="toggle-toc"><div class="first">
+          <a href="" class="toc-title"><h1>
+              Tate for divisors</h1>
+            </a><div class="split-tocs">
+            <div class="split-toc book">
+              <div class="title">
+                <label for="--verso-manual-toc-----bookRoot" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-----bookRoot" checked="checked"></label><span class="">Table of Contents</span></div>
+              <table><tr class="numbered"><td class="num">1.</td><td><a href="The-statements/#statement">The statements</a></td></tr><tr class="current numbered"><td class="num">2.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#projective">From Galois orbits to Hodge classes</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="Finite-extensions-and-the-ground-field/#descent">Finite extensions and the ground field</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="Extending-a-class-across-the-boundary/#boundary">Extending a class across the boundary</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="Integral-classes-and-torsion/#integral">Integral classes and torsion</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="How-the-Lean-proof-is-checked/#verification">How the Lean proof is checked</a></td></tr><tr class="unnumbered"><td class="num"><td><a href="Software-credits/#credits">Software credits</a></td></tr></table></div>
+            <div class="split-toc">
+              <div class="title">
+                <label for="--verso-manual-toc-projective" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-projective" checked="checked"></label><span class="number">2.</span> <span class="current"><a href="From-Galois-orbits-to-Hodge-classes/#projective">From Galois orbits to Hodge classes</a></span></div>
+              <table><tr class="numbered"><td class="num">2.1.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#twist">Account for the twist</a></td></tr><tr class="numbered"><td class="num">2.2.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#inclusion">Use the inclusion in the right direction</a></td></tr><tr class="numbered"><td class="num">2.3.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#rational-span">Descend the span</a></td></tr><tr class="numbered"><td class="num">2.4.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#lefschetz">Recover the line bundles</a></td></tr></table></div>
+            </div>
+          </div>
+        <div class="last"></div>
+        </nav>
+      <div class="toc-resize-handle"></div>
+      <main id="projective"><div class="content-wrapper">
+          <nav class="prev-next-buttons">
+            <a class="local-button active" href="The-statements/#statement" rel="prev" title="1. The statements"><span class="arrow">←</span><span class="where">1. The statements</span></a><a class="local-button active" href="Finite-extensions-and-the-ground-field/#descent" rel="next" title="3. Finite extensions and the ground field"><span class="where">3. Finite extensions and the ground field</span><span class="arrow">→</span></a></nav>
+          <section>
+            <h1>
+              2. From Galois orbits to Hodge classes<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=projective" title="Permalink">🔗</a></span></h1>
+            <p>
+              Assume in this chapter that <code class="math inline">X</code> is smooth and projective.
+Consider the single difficult implication
+<code class="math display">v\in T_{\mathbf Q_\ell}\ \Longrightarrow\ v\in\langle c_1(M)\rangle_{\mathbf Q_\ell}.</code>
+The coefficients of <code class="math inline">v</code> can be arbitrary <code class="math inline">\ell</code>-adic numbers.
+For instance, even on a projective line there is no reason why the multiplier of the hyperplane class should be rational.
+Our task is to find <strong>rational generators</strong> for a subspace containing <code class="math inline">v</code>.</p>
+            <section>
+              <h2 id="twist">
+                2.1. Account for the twist<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=twist" title="Permalink">🔗</a></span></h2>
+              <p>
+                Fix an embedding <code class="math inline">t:L\hookrightarrow\mathbf C</code> and restrict it to <code class="math inline">s:k\hookrightarrow\mathbf C</code>.
+Artin comparison identifies the scalar extension of a rational Betti basis with a basis of étale cohomology.
+Write <code class="math inline">\rho</code> for the action by pullback in these coordinates, and <code class="math inline">\chi_\ell</code> for the cyclotomic character.
+The action relevant to divisor classes is
+<code class="math display">\rho_{\mathrm{tw}}(\sigma)=\chi_\ell(\sigma)\,\rho(\sigma).</code></p>
+              <p>
+                There is a reason to realize the twist geometrically.
+The specialization theorem applies to systems generated by smooth projective cohomology.
+In degree two the cohomology of the projective line has Hodge type <code class="math inline">(1,1)</code> and Galois character <code class="math inline">\chi_\ell^{-1}</code>.
+Its dual supplies both the desired character and Hodge type <code class="math inline">(-1,-1)</code>.
+The comparison on the projective line over <code class="math inline">\mathbf Q</code> and base change identify this dual with the Tate line at <code class="math inline">s</code>.
+Tensoring with this line stays inside the class of systems covered by specialization.
+In Lean this is the role of <code>Tate.generated_twist</code>.</p>
+              </section>
+            <section>
+              <h2 id="inclusion">
+                2.2. Use the inclusion in the right direction<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=inclusion" title="Permalink">🔗</a></span></h2>
+              <p>
+                For the matrix calculation, use the field embedding <code>stdEmb ℓ</code> of <code class="math inline">\mathbf Q_\ell</code> into <code class="math inline">\mathbf C</code> fixed by the specialization theorem.
+No continuity of that embedding is used.
+Let <code class="math inline">A</code> be the Zariski closure of the twisted monodromy in these coordinates, and let <code class="math inline">A^\circ</code> be its identity component.
+A finite orbit is Zariski closed.
+The orbit map on <code class="math inline">A</code> has image in this finite set, since the preimage of the set is closed and contains a dense subgroup.
+On the connected component <code class="math inline">A^\circ</code> the image is a single point, which must be <code class="math inline">v</code>.
+Thus <code class="math inline">A^\circ</code> fixes <code class="math inline">v</code>.
+The Lean lemma <code>Tate.connected_le_stabilizer</code> obtains the same conclusion using the finite index of the stabilizer.</p>
+              <p>
+                The essential input from OpenAI's period comparison is the inclusion
+<code class="math display">\operatorname{MT}_s\ \subseteq\ A^\circ</code>
+for the twisted system at the chosen embedding.
+Here <code class="math inline">\operatorname{MT}_s</code> is the Mumford–Tate group of its rational Hodge structure, in complex coordinates.
+The result applies to the action obtained by restricting complex automorphisms fixing <code class="math inline">s(k)</code> to <code class="math inline">t(L)</code>.
+Its orbit is still finite.
+The inclusion suffices even when it is strict.
+The stronger statement about equality at very general embeddings can be omitted.</p>
+              </section>
+            <section>
+              <h2 id="rational-span">
+                2.3. Descend the span<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=rational-span" title="Permalink">🔗</a></span></h2>
+              <p>
+                The rational Hodge vectors in the twisted structure are the rational points fixed by the Mumford–Tate group.
+The fixed subspace over <code class="math inline">\mathbf C</code> is their complex span.
+One way to understand this step is to write invariance as linear equations over <code class="math inline">\mathbf Q</code> using the rational group action. Taking kernels commutes with extension of scalars.
+The formal proof uses the corresponding invariant-span theorem for realization systems in <code>InvariantSpan</code>.</p>
+              <p>
+                Let <code class="math inline">W</code> be this rational space of Hodge vectors.
+We know the image of <code class="math inline">v</code> lies in <code class="math inline">\mathbf C\otimes_{\mathbf Q}W</code>.
+Test membership in <code class="math inline">\mathbf Q_\ell\otimes_{\mathbf Q}W</code> by projecting onto the quotient.
+A nonzero vector in the quotient remains nonzero after extension to <code class="math inline">\mathbf C</code>.
+Consequently <code class="math inline">v</code> already belongs to the <code class="math inline">\mathbf Q_\ell</code>-span.</p>
+              <p>
+                After undoing the twist, a rational Hodge vector belongs to
+<code class="math display">F^1H^2_B(X_s,\mathbf C)\cap H^2_B(X_s,\mathbf Q).</code>
+For a rational vector membership in <code class="math inline">F^1</code> implies membership in its complex conjugate as well.
+In weight two this is precisely type <code class="math inline">(1,1)</code>.
+The Lean theorem <code>Tate.FieldBase.finite_mem_hodge_span</code> finishes the argument up to this point.</p>
+              </section>
+            <section>
+              <h2 id="lefschetz">
+                2.4. Recover the line bundles<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=lefschetz" title="Permalink">🔗</a></span></h2>
+              <p>
+                Pull a rational generator <code class="math inline">w</code> across base change to <code class="math inline">Y</code>.
+Choose a nonzero integer <code class="math inline">d</code> and an integral Betti class mapping to <code class="math inline">dw</code>.
+This is possible by localization, even when integral Betti cohomology has torsion.
+The integral lift still complexifies into <code class="math inline">F^1</code>.</p>
+              <p>
+                Lefschetz (1,1) and algebraization give a line bundle <code class="math inline">M</code> on <code class="math inline">Y</code> representing the class.
+It matters here that the line bundle exists over the specified algebraically closed field <code class="math inline">L</code>.
+On comparison with étale cohomology its Betti Chern class becomes the Kummer class of the same line bundle.
+Thus <code class="math inline">w</code> contributes <code class="math inline">d^{-1}c_1(M)</code> to the span.
+Every nonzero integer has an inverse in <code class="math inline">\mathbf Q_\ell</code>, including <code class="math inline">\ell</code>.</p>
+              <p>
+                The proof in <code>FieldTate</code> combines <code>etLift_mem_divisorSpan</code> with <code>finite_mem_hodge_span</code>.
+It runs separately at each prime.
+There is no step transferring a theorem proved at one prime to another.</p>
+              </section>
+            </section>
+          <nav class="prev-next-buttons">
+            <a class="local-button active" href="The-statements/#statement" rel="prev" title="1. The statements"><span class="arrow">←</span><span class="where">1. The statements</span></a><a class="local-button active" href="Finite-extensions-and-the-ground-field/#descent" rel="next" title="3. Finite extensions and the ground field"><span class="where">3. Finite extensions and the ground field</span><span class="arrow">→</span></a></nav>
+          </div>
+        </main></div>
+    </body>
+  </html>
+

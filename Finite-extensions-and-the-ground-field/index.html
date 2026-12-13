@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script>
+      (function(){
+  const {protocol:proto, host:hostName, pathname:path, search:srch, hash:hsh} = window.location;
+  if (!(path.endsWith("/") || path.endsWith(".html"))) {
+    window.location.replace(`${proto}//${hostName}${path}/${srch}${hsh}`);
+  }
+})()</script>
+    <script>
+      // Enable TypeScript checking.
+// @ts-check
+
+// Applies a saved table-of-contents width before the first paint.
+//
+// This is a tiny inline counterpart to toc-resize.js: it runs in the page head so that
+// returning desktop readers do not see the default width flash to their saved width.
+// It only records the width in the --verso-toc-user-width custom property; the
+// stylesheet clamps it and ignores it on mobile, and toc-resize.js then takes over the
+// interactive resizing. Keep the storage key in sync with toc-resize.js.
+
+(function () {
+    try {
+        const saved = localStorage.getItem("verso-toc-width");
+        // Parse to a number (as toc-resize.js does) and write that back, so a stored
+        // value with stray whitespace becomes a valid length rather than `" 420 px"`.
+        const width = saved === null ? NaN : Number(saved);
+        if (Number.isFinite(width)) {
+            document.documentElement.style.setProperty("--verso-toc-user-width", `${width}px`);
+        }
+    } catch (_) {
+        // Leave the default width in place when local storage is unavailable.
+    }
+})();
+</script>
+    <base href="./../"><meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+    <title>Finite extensions and the ground field</title><link rel="stylesheet" href="book.css">
+    <link rel="stylesheet" href="verso-vars.css">
+    
+    <script defer="defer" src="-verso-search/elasticlunr.min.js"></script>
+    <script defer="defer" src="-verso-search/fuzzysort.min.js"></script>
+    <script defer="defer" src="-verso-search/searchIndex.js"></script>
+    <script defer="defer" src="-verso-search/search-config.js"></script>
+    <script type="module" src="-verso-search/search-init.js"></script>
+    <link rel="stylesheet" href="-verso-search/search-box.css">
+    <link rel="stylesheet" href="-verso-search/search-page.css">
+    <link rel="stylesheet" href="-verso-search/search-highlight.css">
+    <link rel="stylesheet" href="-verso-search/domain-display.css">
+    <script src="-verso-search/search-highlight.js" defer="defer"></script>
+    <script src="toc-resize.js" defer="defer"></script>
+    <script src="-verso-data/katex/katex.js"></script>
+    <script src="-verso-data/katex/math.js"></script>
+    <link rel="stylesheet" href="-verso-data/katex/katex.css">
+    <link rel="stylesheet" href="guide.css">
+    <meta name="description" content="The Tate conjecture for divisor classes over finitely generated fields of characteristic zero, with an account of its formalization in Lean.">
+    </head>
+  <body>
+    <header>
+      <div class="header-logo-wrapper"></div>
+      <div class="header-title-wrapper">
+        <a href="" class="header-title"><h1>
+            Tate for divisors</h1>
+          </a></div>
+      </header>
+    <label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label><div class="with-toc">
+      <div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+      <nav id="toc">
+        <input type="checkbox" id="toggle-toc"><div class="first">
+          <a href="" class="toc-title"><h1>
+              Tate for divisors</h1>
+            </a><div class="split-tocs">
+            <div class="split-toc book">
+              <div class="title">
+                <label for="--verso-manual-toc-----bookRoot" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-----bookRoot" checked="checked"></label><span class="">Table of Contents</span></div>
+              <table><tr class="numbered"><td class="num">1.</td><td><a href="The-statements/#statement">The statements</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="From-Galois-orbits-to-Hodge-classes/#projective">From Galois orbits to Hodge classes</a></td></tr><tr class="current numbered"><td class="num">3.</td><td><a href="Finite-extensions-and-the-ground-field/#descent">Finite extensions and the ground field</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="Extending-a-class-across-the-boundary/#boundary">Extending a class across the boundary</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="Integral-classes-and-torsion/#integral">Integral classes and torsion</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="How-the-Lean-proof-is-checked/#verification">How the Lean proof is checked</a></td></tr><tr class="unnumbered"><td class="num"><td><a href="Software-credits/#credits">Software credits</a></td></tr></table></div>
+            <div class="split-toc">
+              <div class="title">
+                <label for="--verso-manual-toc-descent" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-descent" checked="checked"></label><span class="number">3.</span> <span class="current"><a href="Finite-extensions-and-the-ground-field/#descent">Finite extensions and the ground field</a></span></div>
+              <table><tr class="numbered"><td class="num">3.1.</td><td><a href="Finite-extensions-and-the-ground-field/#finite">Why the stabilizer is open</a></td></tr><tr class="numbered"><td class="num">3.2.</td><td><a href="Finite-extensions-and-the-ground-field/#norm">Norms and averages</a></td></tr></table></div>
+            </div>
+          </div>
+        <div class="last"></div>
+        </nav>
+      <div class="toc-resize-handle"></div>
+      <main id="descent"><div class="content-wrapper">
+          <nav class="prev-next-buttons">
+            <a class="local-button active" href="From-Galois-orbits-to-Hodge-classes/#projective" rel="prev" title="2. From Galois orbits to Hodge classes"><span class="arrow">←</span><span class="where">2. From Galois orbits to Hodge classes</span></a><a class="local-button active" href="Extending-a-class-across-the-boundary/#boundary" rel="next" title="4. Extending a class across the boundary"><span class="where">4. Extending a class across the boundary</span><span class="arrow">→</span></a></nav>
+          <section>
+            <h1>
+              3. Finite extensions and the ground field<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=descent" title="Permalink">🔗</a></span></h1>
+            <p>
+              The reverse inclusion uses a basic piece of geometry.
+Work on the geometric fiber <code class="math inline">Y</code> of a smooth quasi-projective scheme.
+If <code class="math inline">M</code> is a line bundle and <code class="math inline">B</code> is ample, choose <code class="math inline">n</code> so large that both <code class="math inline">B^n</code> and <code class="math inline">B^n\otimes M</code> are very ample.
+Their difference in the Picard group represents <code class="math inline">M</code>.
+It therefore suffices to treat pullbacks of <code class="math inline">\mathcal O(1)</code> along maps to projective space.</p>
+            <section>
+              <h2 id="finite">
+                3.1. Why the stabilizer is open<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=finite" title="Permalink">🔗</a></span></h2>
+              <p>
+                Such a map is described by finitely much data over <code class="math inline">L</code>.
+Because <code class="math inline">L/k</code> is algebraic, this data can be taken over a finite intermediate extension <code class="math inline">E</code>.
+The subgroup <code class="math inline">\operatorname{Gal}(L/E)</code> preserves the map in the sense needed to fix the pullback line bundle.
+Naturality of the Kummer map then gives
+<code class="math display">\rho_{\mathrm{tw}}(\sigma)c_1(M)=c_1(M)\qquad(\sigma\in\operatorname{Gal}(L/E)).</code>
+A linear combination involves only finitely many line bundles.
+Taking a compositum gives a single finite extension fixing the sum, with either choice of coefficients.</p>
+              <p>
+                Combining this observation with geometric Tate identifies three conditions on a class.</p>
+              <ul>
+                <li>
+                  <p>
+                    It has finite Galois orbit.</p>
+                  </li>
+                <li>
+                  <p>
+                    Its stabilizer is open for the Krull topology.</p>
+                  </li>
+                <li>
+                  <p>
+                    It is fixed over a finite extension inside <code class="math inline">L</code>.</p>
+                  </li>
+                </ul>
+              <p>
+                The passage from finite orbit to an open stabilizer uses geometric representatives.
+A claim about all abstract subgroups of finite index in profinite groups would be too strong.</p>
+              </section>
+            <section>
+              <h2 id="norm">
+                3.2. Norms and averages<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=norm" title="Permalink">🔗</a></span></h2>
+              <p>
+                Suppose <code class="math inline">v</code> is fixed by all of <code class="math inline">G</code>.
+Write it as a <code class="math inline">\mathbf Q_\ell</code>-linear combination of geometric classes.
+After the very ample reduction, choose a finite quotient <code class="math inline">P</code> through which the action on the relevant maps factors.
+For a single such map, the tensor product of its conjugate pullback bundles, indexed with multiplicities by <code class="math inline">P</code>, descends to a bundle <code class="math inline">N</code> on <code class="math inline">X</code>.
+The construction in <code>FieldNorm</code> uses invariant sections.
+Additivity of first Chern classes gives
+<code class="math display">c_1(N_L)=\sum_{\gamma\in P}\gamma\,c_1(M).</code></p>
+              <p>
+                Now average the expression for <code class="math inline">v</code> over <code class="math inline">P</code>.
+The left side stays <code class="math inline">v</code>.
+A term <code class="math inline">a_i c_1(M_i)</code> on the right becomes <code class="math inline">(a_i/|P|) c_1((N_i)_L)</code>, with <code class="math inline">a_i\in\mathbf Q_\ell</code> and <code class="math inline">N_i</code> defined over <code class="math inline">X</code>.
+Thus the average belongs to the ground-field span.
+The reverse inclusion follows from functoriality.</p>
+              <p>
+                This operation uses <code class="math inline">1/|P|</code>.
+If <code class="math inline">\ell</code> divides <code class="math inline">|P|</code>, the same division cannot be made in <code class="math inline">\mathbf Z_\ell</code>.
+The integral result below identifies invariant classes on the geometric fiber, leaving integral descent of line bundles to <code class="math inline">X</code> outside its scope.</p>
+              </section>
+            </section>
+          <nav class="prev-next-buttons">
+            <a class="local-button active" href="From-Galois-orbits-to-Hodge-classes/#projective" rel="prev" title="2. From Galois orbits to Hodge classes"><span class="arrow">←</span><span class="where">2. From Galois orbits to Hodge classes</span></a><a class="local-button active" href="Extending-a-class-across-the-boundary/#boundary" rel="next" title="4. Extending a class across the boundary"><span class="where">4. Extending a class across the boundary</span><span class="arrow">→</span></a></nav>
+          </div>
+        </main></div>
+    </body>
+  </html>
+
