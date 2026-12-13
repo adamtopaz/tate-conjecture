@@ -4,17 +4,15 @@ public import Tate.Chern
 public import Tate.Twist
 public import Tate.Averaging
 public import OAI.NumberTheory.Transcendence.Geo.Proj.AmplePowers
-import Tate.Norm
-import Tate.Orbits
+import Tate.FieldDescent
+import OAI.NumberTheory.Transcendence.Arith.Relative
 
 /-!
 # Arithmetic descent of the span of divisor classes
 
-For a quasi-projective geometric fiber, the invariant vectors in the
-geometric divisor span are exactly the span of ground-field divisors.
-We descend products of conjugate very ample line bundles and divide
-by the number of factors in the coefficient field. In particular, no
-vanishing of the ground-field Brauer group enters this argument.
+We specialize the descent theorem over an arbitrary algebraic closure to
+the number-field conventions, including the prescribed coordinates for
+the Kummer system and the subgroup of GQ fixing the ground field.
 -/
 
 @[expose] public section
@@ -58,62 +56,32 @@ theorem groundSpan_fixed (v) (hv : v ∈ groundSpan X ℓ) : Averaging.Fixed (rh
 
 theorem c1Q_prod (Y : SchFT qbar) {P : Type*} [Fintype P] (L : P → Y.X.Line) :
     c1Q Y ℓ (∏ t, L t) = ∑ t, c1Q Y ℓ (L t) := by
-  classical
-  generalize (Finset.univ : Finset P) = s
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.prod_empty, Finset.sum_empty]
-    have h := c1Q_mul Y ℓ 1 1
-    rw [one_mul] at h
-    exact add_left_cancel ((add_zero _).trans h).symm
-  | @insert t s ht ih => rw [Finset.prod_insert ht, Finset.sum_insert ht, c1Q_mul, ih]
+  simpa only [FieldBase.c1Q_qbar] using
+    FieldBase.c1Q_prod (algebraMap qbar ℂ) ℓ Y L
 
-private def projectiveClass {ι : Type} (f : (bar X).X ⟶ PSpace ι) :=
-  c1Q (bar X) ℓ (f.lineMap (PSpace.O1 ι))
+private theorem c1Q_qbar_fun (Y : SchFT qbar) :
+    FieldBase.c1Q Y (algebraMap qbar ℂ) ℓ = c1Q Y ℓ :=
+  funext (FieldBase.c1Q_qbar ℓ Y)
 
-private theorem rhoTw_projectiveClass {ι : Type} (f : (bar X).X ⟶ PSpace ι) (g : GK K) :
-    rhoTw X ℓ g (projectiveClass X ℓ f) = projectiveClass X ℓ (act X g ≫ f) := by
-  rw [projectiveClass, projectiveClass, rhoTw_c1Q, Scheme.Hom.comp_lineMap]
+attribute [local instance] qbAlg
+
+private theorem rhoTw_qbar (g : GK K) (v : Et.cohomQ (bar X).X ℓ 2) :
+    FieldBase.rhoTw X qbar ℓ (GKEquiv K g) v = rhoTw X ℓ g v := by
+  rw [rhoTw_apply]
   rfl
-
-private theorem projectiveClass_good {ι : Type} [Finite ι] (f : (bar X).X ⟶ PSpace ι) :
-    Averaging.Good (rhoTw X ℓ) (groundSpan X ℓ) (projectiveClass X ℓ f) := by
-  classical
-  let := Fintype.ofFinite ι
-  obtain ⟨P, _, _, q, lift, _, left, right⟩ :=
-    exists_orbit_quotient X f (finite_projective_orbit X f)
-  let fam := fun t => act X (lift t) ≫ f
-  obtain ⟨L, hL⟩ := exists_norm_line X q fam left
-  refine Averaging.good_of_mulRight lift q (fun t => projectiveClass X ℓ (fam t)) ?_ ?_
-  · intro g t
-    rw [rhoTw_projectiveClass, rhoTw_projectiveClass, right]
-  · have eq := c1Q_eq (bar X) ℓ hL
-    rw [c1Q_prod] at eq
-    exact Submodule.subset_span ⟨L, eq⟩
 
 variable [IsQuasiProjective (bar X).π]
 
-private theorem divisorSpan_le_of_projective
-    (U : Submodule ℚ_[ℓ] (Et.cohomQ (bar X).X ℓ 2))
-    (h : ∀ (ι : Type) [Finite ι] (f : (bar X).X ⟶ PSpace ι), projectiveClass X ℓ f ∈ U) :
-    divisorSpan X ℓ ≤ U := by
-  refine Submodule.span_le.mpr ?_
-  rintro _ ⟨L, rfl⟩
-  change c1Q (bar X) ℓ L ∈ U
-  have very {M : (bar X).X.Line} (hM : M.IsVeryAmple (bar X).π) : c1Q (bar X) ℓ M ∈ U := by
-    obtain ⟨_, _, f, _, e⟩ := hM
-    rw [← c1Q_eq _ _ e]
-    exact h _ f
-  obtain ⟨H, hH⟩ := IsQuasiProjective.exists_isAmple (bar X).π
-  obtain ⟨n, h₁, h₂⟩ := ((hH.eventually_isVeryAmple_mul L (bar X).π).and
-    (hH.eventually_isVeryAmple (bar X).π)).exists
-  simpa only [c1Q_mul, add_sub_cancel_left] using U.sub_mem (very h₁) (very h₂)
-
 /-- Arithmetic descent of divisor classes over any number field. -/
 theorem ground_iff (v : Et.cohomQ (bar X).X ℓ 2) :
-    v ∈ groundSpan X ℓ ↔ v ∈ divisorSpan X ℓ ∧ ∀ g : GK K, rhoTw X ℓ g v = v :=
-  Averaging.mem_iff_of_le_good (groundSpan_fixed X ℓ) (groundSpan_le X ℓ)
-    (divisorSpan_le_of_projective X ℓ _ fun _ _ f => projectiveClass_good X ℓ f)
+    v ∈ groundSpan X ℓ ↔ v ∈ divisorSpan X ℓ ∧ ∀ g : GK K, rhoTw X ℓ g v = v := by
+  have : Algebra.IsAlgebraic K qbar := Algebra.IsAlgebraic.tower_top (K := ℚ) _
+  have : IsQuasiProjective (FieldBase.bar X qbar).π := ‹IsQuasiProjective (bar X).π›
+  have h := FieldBase.ground_iff X qbar (algebraMap qbar ℂ) ℓ v
+  rw [FieldBase.groundSpan, FieldBase.divisorSpan, c1Q_qbar_fun] at h
+  refine h.trans (and_congr_right' ?_)
+  exact ⟨fun hv g => (rhoTw_qbar X ℓ g v).symm.trans (hv _),
+    fun hv g => (rhoTw_qbar X ℓ ((GKEquiv K).symm g) v).trans (hv _)⟩
 
 /-- Finite-orbit vectors form a submodule even without semisimplicity. -/
 def potential : Submodule ℚ_[ℓ] (Et.cohomQ (bar X).X ℓ 2) where
@@ -131,10 +99,15 @@ def potential : Submodule ℚ_[ℓ] (Et.cohomQ (bar X).X ℓ 2) where
 
 /-- Every geometric divisor class has finite Galois orbit. -/
 theorem divisorSpan_le_potential : divisorSpan X ℓ ≤ potential X ℓ := by
-  refine divisorSpan_le_of_projective X ℓ _ fun ι _ f => ?_
-  refine ((finite_projective_orbit X f).image (projectiveClass X ℓ)).subset ?_
+  have : Algebra.IsAlgebraic K qbar := Algebra.IsAlgebraic.tower_top (K := ℚ) _
+  have : IsQuasiProjective (FieldBase.bar X qbar).π := ‹IsQuasiProjective (bar X).π›
+  have h := FieldBase.divisorSpan_le_potential X qbar (algebraMap qbar ℂ) ℓ
+  rw [FieldBase.divisorSpan, c1Q_qbar_fun] at h
+  intro v hv
+  have hv' : (Set.range fun g => FieldBase.rhoTw X qbar ℓ g v).Finite := h hv
+  refine hv'.subset ?_
   rintro _ ⟨g, rfl⟩
-  exact ⟨_, ⟨g, rfl⟩, (rhoTw_projectiveClass X ℓ f g).symm⟩
+  exact ⟨GKEquiv K g, rhoTw_qbar X ℓ g v⟩
 
 /-- The geometric Tate inclusion implies the ground-field assertion. -/
 theorem arithmetic_of_potential (h : potential X ℓ ≤ divisorSpan X ℓ)
