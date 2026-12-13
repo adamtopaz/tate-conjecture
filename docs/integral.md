@@ -65,3 +65,32 @@ $$
 With **rational coefficients**, [norm descent](../Tate/FieldDescent.lean) identifies $H_{\mathbf Q_\ell}^G$ with the span of classes of line bundles pulled back from $X$, also for smooth quasi-projective $X$. Averaging divides by the order of a finite quotient. [NeronAction](../Tate/NeronAction.lean) gives the projective invariant-space equivalence `nsEquivInvariants`.
 
 With **integral coefficients**, the order of that quotient can be divisible by $\ell$. [IntegralAction](../Tate/IntegralAction.lean) and [IntegralTate](../Tate/IntegralTate.lean) identify fixed classes with fixed elements of the geometric NS module via `nsEquivInvariantsZ_of_specialization`. This statement makes no assertion that these classes come from line bundles on $X$ with integral coefficients.
+
+## Taking invariants first
+
+The usual rational statement, for instance [Skorobogatov and Zarhin, equation (4)](https://www.ma.imperial.ac.uk/~anskor/SZ-JAG.pdf#page=6), takes invariants on the integral geometric Néron–Severi group **before** extending scalars. The [client check](../scripts/CheckInvariants.lean) deduces both versions of the cycle isomorphism for smooth projective $X$ from [Fixed](../Tate/Fixed.lean). For $R=\mathbf Q_\ell$ or $\mathbf Z_\ell$ it gives
+
+$$
+R\otimes_{\mathbf Z}\mathrm{NS}(Y)^G
+\xrightarrow{\ \sim\ }
+\bigl(R\otimes_{\mathbf Z}\mathrm{NS}(Y)\bigr)^G
+\xrightarrow{\ \sim\ } H_R^G.
+$$
+
+The first map takes $a\otimes x$ to the same tensor with $x$ viewed in $\mathrm{NS}(Y)$. The composite takes $a\otimes [M]$ to $a\,c_1(M)$ whenever the geometric class $[M]$ is fixed. The bundle $M$ itself need not be defined over $k$.
+
+Here is why the first arrow is an isomorphism even for an infinite group and with torsion present.
+
+1. The integral Betti Chern class embeds $N=\mathrm{NS}(Y)$ into finitely generated integral cohomology by the [upstream Picard kernel theorem](inputs.md#divisor-groups-and-integral-coefficients). Thus $N$ is finitely generated over $\mathbf Z$.
+2. The abelian group $\mathrm{End}_{\mathbf Z}(N)$ is Noetherian. Choose finitely many of the operators $\rho(g)-1$ spanning the same $\mathbf Z$-submodule as all of them. Their common kernel is $N^G$.
+3. Tensor the exact sequence $0\to N^G\to N\to N^r$ for these $r$ operators with the flat $\mathbf Z$-module $R$. The finite product identifies with the corresponding product after base change. The resulting kernel is precisely the fixed submodule after scalar extension.
+
+This proof avoids any division by a group order. It gives no integral descent statement for line bundles on $X$.
+
+After [building the project](../README.md#reproduce-a-check), check the two equivalences, their values on tensors and Chern classes, and the axiom lists with
+
+```sh
+LEAN_NUM_THREADS=1 lake env lean -j1 -DautoImplicit=false scripts/CheckInvariants.lean
+```
+
+The file is a separate application of the main proof. It adds no imports to the theorem modules or the challenge.

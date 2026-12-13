@@ -28,7 +28,7 @@ Let X be a smooth quasi-projective scheme over a finitely generated field k of c
 
 * For R equal to ℤℓ or ℚℓ, the classes with finite Galois orbit in H²ₑₜ(X_L, R(1)) form precisely the R-span of first Chern classes of line bundles on X_L.
 * With ℚℓ coefficients, the fixed vectors form precisely the span of classes of line bundles pulled back from X.
-* For projective X, the cycle map identifies the geometric Néron–Severi group tensored with R with the finite-orbit submodule. Taking Galois invariants on both sides gives the fixed-space formulation. This [integral statement](docs/integral.md) retains ℓ-primary torsion. It makes no claim of integral descent to X.
+* For projective X, the cycle map identifies the geometric Néron–Severi group tensored with R with the finite-orbit submodule. For fixed classes one can take [Galois invariants of geometric NS before or after tensoring](docs/integral.md#taking-invariants-first). This [integral statement](docs/integral.md) retains ℓ-primary torsion. It makes no claim of integral descent to X.
 * Having finite orbit is equivalent to being fixed over a finite subextension of L/k. The stabilizer is then open in the Krull topology.
 
 The [guide](https://adamtopaz.github.io/tate-conjecture/) follows the proof from a Galois orbit to a Hodge class and back to a line bundle. See its [Verso source](book/TateGuide.lean) and [build instructions](book/README.md). This formalization was developed with AI agents. We welcome independent checks of both the proof and the interpretation of its definitions.
