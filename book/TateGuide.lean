@@ -16,6 +16,11 @@ If a cohomology class has only finitely many conjugates, can one write it as a l
 This guide follows the proof in characteristic zero from a Galois orbit to a Hodge class and back to a line bundle.
 Along the way we explain which part of the period comparison is needed, why the argument works at every prime, and how to keep torsion when passing to integral coefficients.
 
+The decisive comparison theorem comes from [OpenAI's Lean library](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/PeriodComparison.lean#L1427-L1432).
+The implication from degree-two Mumford–Tate and Lefschetz (1,1) to Tate for divisors is [classical](https://www.math.ru.nl/~bmoonen/Papers/TMTCC1.pdf#page=1).
+This project formalizes the deduction, identifies the cycle maps and treats open varieties, descent and integral coefficients.
+See [which arguments come from each source](https://github.com/adamtopaz/tate-conjecture/blob/9ed28563f7dd6f3b62233233d50554adea704f71/docs/comparison.md).
+
 This is a working account of a Lean formalization developed with AI agents.
 Read the [Lean statements](https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/Tate/Divisors.lean) alongside the exposition, or start with the [standalone challenge](https://github.com/adamtopaz/tate-conjecture/blob/836c9f218d8581a99bc86614be1db20234c57a7a/ComparatorChallenges/TateDivisors/Challenge.lean).
 The final chapter explains the scope and limits of the checks.
@@ -129,6 +134,25 @@ Its orbit is still finite.
 The inclusion suffices even when it is strict.
 The stronger statement about equality at very general embeddings can be omitted.
 
+## Which comparison theorem applies?
+%%%
+tag := "comparison-scope"
+%%%
+
+OpenAI's [Mumford–Tate paper](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026/build/main.tex#L70-L77) announces results for abelian varieties and 1-motives.
+Our $`X` can be any smooth projective scheme.
+What lets us apply a comparison theorem to $`H^2(X)(1)`?
+
+In the pinned Lean library, [the generators](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/MumfordTate/Spec/Statement.lean#L16-L22) include cohomology in every degree of every smooth projective scheme.
+This includes $`H^2(X)` and $`H^2(\mathbf P^1)`.
+The construction of the twist above therefore puts the required system in the class covered by [specialization](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/MumfordTate/Spec/Statement.lean#L110-L138).
+In [the local proof](https://github.com/adamtopaz/tate-conjecture/blob/9ed28563f7dd6f3b62233233d50554adea704f71/Tate/FieldHodge.lean#L61-L79), `generated_twist` establishes eligibility and `hz.contained` gives the inclusion.
+
+A [separate Lean check](https://github.com/adamtopaz/tate-conjecture/blob/9ed28563f7dd6f3b62233233d50554adea704f71/scripts/CheckComparison.lean) spells out the two matrix groups on cohomology in an arbitrary degree.
+In an Artin-compatible basis it identifies the étale matrices with actual Galois pullbacks.
+It verifies inclusion at every embedding and equality away from a countable union of proper hypersurfaces in transcendence-basis coordinates.
+Over a number field these coordinates form the empty tuple, so the equality holds at every embedding.
+
 ## Descend the span
 %%%
 tag := "rational-span"
@@ -161,9 +185,10 @@ Choose a nonzero integer $`d` and an integral Betti class mapping to $`dw`.
 This is possible by localization, even when integral Betti cohomology has torsion.
 The integral lift still complexifies into $`F^1`.
 
-Lefschetz (1,1) and algebraization give a line bundle $`M` on $`Y` representing the class.
+[Integral Lefschetz (1,1)](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/Kernel.lean#L652-L658) in OpenAI's library gives a line bundle $`M` on $`Y` representing the class.
 It matters here that the line bundle exists over the specified algebraically closed field $`L`.
-On comparison with étale cohomology its Betti Chern class becomes the Kummer class of the same line bundle.
+OpenAI's [finite-level comparison](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodRelations/Picard/Etale.lean#L489-L497) identifies the reduction of the Betti Chern class with the Kummer class of the same bundle.
+[Our construction](https://github.com/adamtopaz/tate-conjecture/blob/9ed28563f7dd6f3b62233233d50554adea704f71/Tate/FieldChern.lean) makes these identifications compatible throughout the tower.
 Thus $`w` contributes $`d^{-1}c_1(M)` to the span.
 Every nonzero integer has an inverse in $`\mathbf Q_\ell`, including $`\ell`.
 
@@ -238,6 +263,10 @@ The image theorem says that every finite-orbit class on $`U` extends to $`X`.
 In particular, take $`X` to be a smooth projective compactification.
 To apply projective Tate one must also choose the extension with *finite orbit*.
 These are two separate steps.
+
+The implication from a projective compactification to the open case is classical.
+See [Kahn, Proposition 5(b)](https://webusers.imj-prg.fr/~bruno.kahn/preprints/Tate-pour-les-diviseurs-ENT.pdf#page=6).
+Here we give an explicit argument using weights on the projective strata and semisimplicity on the compactification.
 
 ## Dualize the extension problem
 %%%
