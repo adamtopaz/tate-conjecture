@@ -19,7 +19,7 @@ open scoped TensorProduct
 variable {B : Type*} [AddCommGroup B] (P : Submodule ℤ B)
 
 /-- The subgroup contains every division of each of its elements. -/
-def Saturated : Prop := ∀ n : ℕ, n ≠ 0 → ∀ b : B, n • b ∈ P → b ∈ P
+@[expose] def Saturated : Prop := ∀ n : ℕ, n ≠ 0 → ∀ b : B, n • b ∈ P → b ∈ P
 
 theorem Saturated.torsionFree (h : Saturated P) :
     Module.IsTorsionFree ℤ (B ⧸ P) := by
