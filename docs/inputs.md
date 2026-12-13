@@ -53,6 +53,55 @@ The [saturation argument](../Tate/ChernSaturation.lean) uses [`PeriodRelations.P
 
 [Divisors](../Tate/Divisors.lean) applies the reductions using these terms and local instances. [Fixed](../Tate/Fixed.lean) adds the equivariant and finite-extension formulations. The [verification record](checks.md) distinguishes checks of the resulting types, their axiom dependencies and the declaration bodies. See also the [reviewed upstream proof changes](../patches/README.md).
 
+## Tracing the inputs
+
+After [building `Tate`](../README.md#reproduce-a-check), run
+
+```sh
+lake env lean -j1 --run scripts/TraceInputs.lean
+```
+
+[TraceInputs](../scripts/TraceInputs.lean) reads the compiled proofs of the 14 public theorems in [Divisors](../Tate/Divisors.lean). For each theorem it follows references in types and values through the project, including private instances. It stops at the first declarations in [Geometry](../Tate/Geometry.lean) and [Specialization](../Tate/Specialization.lean) and checks their names against an explicit list. Checks with the [unmodified files](pristine.md) and both sets of optional patches gave identical lists.
+
+For example, the projective geometric theorem reaches the nine inputs at the top of this page. The projective cycle isomorphism also reaches `kernels`. The image calculation for the open case reaches ten inputs. Adding `chern`, `connectivity` and `algebraization` gives the thirteen for the span theorem. The separate number-field deduction follows `theoremG` in place of the specialization argument.
+
+These counts describe how the inputs enter these proofs. They exclude individual external lemmas used directly in the reductions. They give no minimality result. [Replay](checks.md) follows dependencies through the external libraries as well.
+
+## Applying the original OpenAI declarations
+
+[CheckUpstream](../scripts/CheckUpstream.lean) gives a second way to audit the attribution. Its only project import is [IntegralTate](../Tate/IntegralTate.lean), which provides the reductions. It uses the **original named OpenAI proofs** in the tables above, including `MumfordTate.Spec.Specialization.assembled`. The script checks that the local specialization, Picard inputs and final geometric theorems are absent. It also checks the axioms of OpenAI’s `NFBase.assembled`, `Specialization.assembled` and `Claim.Theorem.assembled`. Only the specialization theorem of these three is passed to the reductions.
+
+The script proves existence of a complex embedding and proves the projective and smooth quasi-projective conclusions separately. Each conclusion includes the rational geometric and arithmetic span statements, the integral geometric span statement, and the integral cycle isomorphism on NS or PicQ. In this check each isomorphism is characterized by its values on classes of line bundles.
+
+Use a fresh [ordinary Lake checkout](audit.md#get-the-original-sources) on a machine with enough memory to build the original proofs. The seven upstream imports add considerably more compilation than the main project.
+
+```sh
+set -eu
+export LEAN_NUM_THREADS=1
+lake build +Tate.IntegralTate:olean \
+  +OAI.NumberTheory.Transcendence.Proofs.PeriodComparison:olean \
+  +OAI.NumberTheory.Transcendence.Proofs.ComparisonAndExponentials:olean \
+  +OAI.NumberTheory.Transcendence.Proofs.GeometricPeriodFields:olean \
+  +OAI.NumberTheory.Transcendence.Proofs.GeometricComparisons:olean \
+  +OAI.NumberTheory.Transcendence.PeriodRelations.Proofs.ChernClasses:olean \
+  +OAI.NumberTheory.Transcendence.PeriodRelations.Proofs.PicardAlgebraization:olean \
+  +OAI.NumberTheory.Transcendence.PeriodRelations.Proofs.HilbertFunctions:olean
+mkdir -p .lake/build/lib/lean/scripts
+lake env lean -j1 -DautoImplicit=false -R . \
+  -o .lake/build/lib/lean/scripts/CheckUpstream.olean scripts/CheckUpstream.lean
+lake env lean -j1 --run scripts/TraceInputs.lean --upstream
+lake env lean -j1 --run scripts/Replay.lean --audit-only scripts.CheckUpstream \
+  CheckUpstream.embedding CheckUpstream.projective CheckUpstream.quasiProjective
+lake env lean -j1 --run scripts/Replay.lean --audit-only scripts.CheckUpstream \
+  OAI.NumberTheory.Transcendence.MumfordTate.Spec.NFBase.assembled \
+  OAI.NumberTheory.Transcendence.MumfordTate.Spec.Specialization.assembled \
+  OAI.NumberTheory.Transcendence.MumfordTate.Spec.Claim.Theorem.assembled
+```
+
+In this mode the trace tests the names of the original declarations reached directly from project code. The projective and open proofs reach ten and fourteen respectively, since they include the cycle isomorphisms. The trace reports them using the short names in `directNames`. The last two commands separately audit the declaration bodies for the three applications and the three upstream theorems.
+
+We tested the optional application using [unmodified staged sources](pristine.md#reproduce-the-source-check) with the proof files at [c43baa2](https://github.com/adamtopaz/tate-conjecture/tree/c43baa2376227778d00c45a0ae59fdc889823e0c). That build used 5,419 OpenAI files at the same pin, including the 3,277 from the main proof. The SHA-256 of the [sorted manifest](pristine.md#identify-the-exact-inputs) restricted to `sorted(Path(".deps/lean/OAI").rglob("*.lean"))` is `fd042d0457ab762b2fde602f7a0cbb2ff17af8d0f0040de77e1cafab4cb7ebea`. The body audits reached 238,811 and 236,872 declarations respectively, with only `propext`, `Quot.sound` and `Classical.choice`.
+
 ## Mathematical scope
 
 The input field is finitely generated over ℚ. An algebraic closure is given as an algebraic, algebraically closed extension. The embedding of the closure into ℂ provides compatible roots of unity for Kummer coordinates. `FieldBase.exists_complex_embedding` supplies existence. The action itself is intrinsic and the result quantifies over every such embedding.
