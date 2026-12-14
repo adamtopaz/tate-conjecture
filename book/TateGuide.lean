@@ -53,6 +53,22 @@ Taking invariants on both sides makes sense even over $`\mathbf Z_\ell`.
 This gives a statement about fixed *geometric* Néron–Severi classes.
 To reach the arithmetic statement involving line bundles on $`X` itself we use averaging, where division by integers matters.
 
+## A short proof via surfaces
+%%%
+tag := "short-proof"
+%%%
+
+For the rational arithmetic statement, [Bruno Kahn's Theorem 8](https://webusers.imj-prg.fr/~bruno.kahn/preprints/Tate-pour-les-diviseurs-ENT.pdf#page=8) reduces the problem to smooth projective surfaces $`S` over $`\mathbf Q`.
+On $`H^2(S)(1)`, [OpenAI's number-field Mumford–Tate theorem](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/PeriodComparison.lean#L1377-L1381) identifies connected algebraic monodromy with the Mumford–Tate group after scalar extension.
+Hence Galois-fixed vectors lie in the $`\mathbf Q_\ell`-span of rational Hodge classes.
+Lefschetz (1,1) and compatibility of Chern classes express them in terms of line bundles on $`S_{\overline{\mathbf Q}}`.
+Choose a finite Galois extension $`E/\mathbf Q` over which these bundles are defined.
+Averaging over $`\operatorname{Gal}(E/\mathbf Q)` fixes the vector and replaces each bundle's class by the class of its norm divided by $`[E:\mathbf Q]`.
+This gives the required classes on $`S`.
+
+The [short proof in the README](https://github.com/adamtopaz/tate-conjecture#a-short-proof-via-surfaces) links the precise comparison results.
+The Lean proof below works directly over $`k` and also treats integral geometric classes.
+
 ## Reading the Lean statements
 %%%
 tag := "notation"
