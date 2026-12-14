@@ -16,9 +16,12 @@ If a cohomology class has only finitely many conjugates, can one write it as a l
 This guide follows the proof in characteristic zero from a Galois orbit to a Hodge class and back to a line bundle.
 Along the way we explain which part of the period comparison is needed, why the argument works at every prime, and how to keep torsion when passing to integral coefficients.
 
-The decisive comparison theorem comes from [OpenAI's Lean library](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/PeriodComparison.lean#L1427-L1432).
-The implication from degree-two Mumford–Tate and Lefschetz (1,1) to Tate for divisors is [classical](https://www.math.ru.nl/~bmoonen/Papers/TMTCC1.pdf#page=1).
-This project formalizes the deduction, identifies the cycle maps and treats open varieties, descent and integral coefficients.
+*This project introduces no new mathematics.*
+OpenAI proved the Mumford–Tate inclusion for arbitrary smooth projective varieties in its [Lean library](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/PeriodComparison.lean#L1427-L1432).
+At the pinned revision this general result appears only in Lean.
+The [accompanying paper](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026/build/main.tex#L70-L77) treats abelian varieties and 1-motives.
+We use this Lean theorem to formalize the [classical deduction](https://www.math.ru.nl/~bmoonen/Papers/TMTCC1.pdf#page=1) of Tate for divisors from Mumford–Tate comparison and Lefschetz (1,1).
+We also formalize the cycle maps, the open case, descent and integral coefficients.
 See [which arguments come from each source](https://github.com/adamtopaz/tate-conjecture/blob/9ed28563f7dd6f3b62233233d50554adea704f71/docs/comparison.md).
 
 This is a working account of a Lean formalization developed with AI agents.
@@ -53,21 +56,25 @@ Taking invariants on both sides makes sense even over $`\mathbf Z_\ell`.
 This gives a statement about fixed *geometric* Néron–Severi classes.
 To reach the arithmetic statement involving line bundles on $`X` itself we use averaging, where division by integers matters.
 
-## A short proof via surfaces
+## A short direct proof
 %%%
 tag := "short-proof"
 %%%
 
-For the rational arithmetic statement, [Bruno Kahn's Theorem 8](https://webusers.imj-prg.fr/~bruno.kahn/preprints/Tate-pour-les-diviseurs-ENT.pdf#page=8) reduces the problem to smooth projective surfaces $`S` over $`\mathbf Q`.
-On $`H^2(S)(1)`, [OpenAI's number-field Mumford–Tate theorem](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/PeriodComparison.lean#L1377-L1381) identifies connected algebraic monodromy with the Mumford–Tate group after scalar extension.
-Hence Galois-fixed vectors lie in the $`\mathbf Q_\ell`-span of rational Hodge classes.
-Lefschetz (1,1) and compatibility of Chern classes express them in terms of line bundles on $`S_{\overline{\mathbf Q}}`.
-Choose a finite Galois extension $`E/\mathbf Q` over which these bundles are defined.
-Averaging over $`\operatorname{Gal}(E/\mathbf Q)` fixes the vector and replaces each bundle's class by the class of its norm divided by $`[E:\mathbf Q]`.
-This gives the required classes on $`S`.
+Suppose first that $`X` is projective.
+Choose an embedding $`L\hookrightarrow\mathbf C`.
+On $`H^2(X)(1)`, [OpenAI's Lean proof](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/MumfordTate/Spec/Rational.lean#L69-L85) places the Mumford–Tate group after scalar extension inside connected algebraic monodromy.
+A Galois-fixed vector is therefore fixed by the Mumford–Tate group.
+Since invariants commute with scalar extension, the vector lies in the $`\mathbf Q_\ell`-span of rational Hodge classes.
+Lefschetz (1,1) and compatibility of Chern classes express it as a linear combination of Chern classes of line bundles on $`X_L`.
+Choose a finite Galois extension $`E/k` over which these bundles are defined.
+Averaging over $`\operatorname{Gal}(E/k)` fixes the vector and replaces each bundle's class by the class of its norm on $`X` divided by $`[E:k]`.
 
-The [short proof in the README](https://github.com/adamtopaz/tate-conjecture#a-short-proof-via-surfaces) links the precise comparison results.
-The Lean proof below works directly over $`k` and also treats integral geometric classes.
+For smooth quasi-projective $`X`, weights put every fixed vector in the image of restriction from a smooth projective compactification.
+Semisimplicity on the compactification gives a fixed lift.
+Apply the projective case and restrict the line bundles to $`X`.
+This proves the rational arithmetic statement.
+The [short proof in the README](https://github.com/adamtopaz/tate-conjecture#a-short-direct-proof) links the precise comparison results.
 
 ## Reading the Lean statements
 %%%
